@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial Dashboard - Adnazo</title>
+  <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+  <style>
+    .admin-page { max-width: 1400px; margin: 0 auto; padding: 2rem 1rem; }
+    .admin-header { text-align: center; margin-bottom: 2rem; }
+    .admin-header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .admin-header p { color: #888; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .stat-card { background: var(--card-bg, #fff); border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); text-align: center; }
+    .stat-card .label { color: #888; font-size: 0.8rem; margin-bottom: 0.5rem; text-transform: uppercase; }
+    .stat-card .value { font-size: 1.8rem; font-weight: 700; color: #1a1a2e; }
+    .stat-card .value.green { color: #16A34A; }
+    .stat-card .value.red { color: #DC2626; }
+    .stat-card .value.blue { color: #635BFF; }
+    .stat-card .value.purple { color: #a855f7; }
+    .stat-card .value.orange { color: #f97316; }
+    .stat-card .value.teal { color: #14b8a6; }
+    .section { background: var(--card-bg, #fff); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+    .section h2 { font-size: 1.3rem; margin-bottom: 1rem; color: #1a1a2e; }
+    .section-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #e5e7eb; }
+    th { color: #888; font-weight: 600; font-size: 0.85rem; }
+    .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #dbeafe; color: #5148E5; }
+    .badge-purple { background: #f3e8ff; color: #6b21a8; }
+    .empty-state { text-align: center; padding: 3rem 1rem; color: #888; }
+    .loading { text-align: center; padding: 2rem; color: #888; }
+    .chart-container { height: 260px; display: flex; align-items: flex-end; gap: 8px; padding: 1rem 0; }
+    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .chart-bar { width: 100%; background: #635BFF; border-radius: 4px 4px 0 0; min-height: 4px; transition: height 0.3s ease; }
+    .chart-bar:hover { background: #5148E5; }
+    .chart-label { font-size: 0.7rem; color: #888; white-space: nowrap; }
+    .toolbar { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .toolbar button { padding: 0.5rem 1rem; border:1px solid var(--border-color); background:var(--bg-card,var(--surface,#fff)); border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
+    .toolbar button.active { background: #635BFF; color: #fff; border-color: #635BFF; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .tabs button { padding: 0.5rem 1rem; border:1px solid var(--border-color); background:var(--bg-card,var(--surface,#fff)); border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
+    .tabs button.active { background: #635BFF; color: #fff; border-color: #635BFF; }
+    .provider-chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.7rem; border-radius: 999px; background: #f3f4f6; font-size: 0.75rem; margin: 0.2rem; }
+    .provider-chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot.active { background: #16A34A; }
+    .dot.inactive { background: #DC2626; }
+  </style>
+</head>
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <div class="admin-page">
+    <div class="admin-header">
+      <h1>Enterprise Financial Dashboard</h1>
+      <p>Overview of revenue, wallets, payouts, refunds, currencies, providers, invoices and fraud activity</p>
+    </div>
+
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card"><div class="label">Total Revenue</div><div class="value green" id="totalRevenue">--</div></div>
+      <div class="stat-card"><div class="label">Total Refunds</div><div class="value red" id="totalRefunds">--</div></div>
+      <div class="stat-card"><div class="label">Wallet Balance</div><div class="value blue" id="totalWalletBalance">--</div></div>
+      <div class="stat-card"><div class="label">Vendor Payouts</div><div class="value purple" id="totalVendorPayouts">--</div></div>
+      <div class="stat-card"><div class="label">Revenue Shares</div><div class="value teal" id="totalRevenueShares">--</div></div>
+      <div class="stat-card"><div class="label">Unpaid Invoices</div><div class="value orange" id="totalInvoices">--</div></div>
+      <div class="stat-card"><div class="label">Active Recurring</div><div class="value blue" id="activeRecurring">--</div></div>
+    </div>
+
+    <div class="section-grid">
+      <div class="section">
+        <h2>Payment Providers</h2>
+        <div id="providers"><div class="loading">Loading...</div></div>
+      </div>
+      <div class="section">
+        <h2>Payment Methods Distribution</h2>
+        <div id="paymentMethodChart" class="chart-container"><div class="loading">Loading...</div></div>
+      </div>
+    </div>
+
+    <div class="section-grid">
+      <div class="section">
+        <h2>Revenue by Currency</h2>
+        <div id="currencyChart" class="chart-container"><div class="loading">Loading...</div></div>
+      </div>
+      <div class="section">
+        <h2>Transactions by Provider</h2>
+        <div id="providerChart" class="chart-container"><div class="loading">Loading...</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Financial Data</h2>
+      <div class="tabs">
+        <button class="active" onclick="showTab('transactions')">Transactions</button>
+        <button onclick="showTab('invoices')">Invoices</button>
+        <button onclick="showTab('payouts')">Vendor Payouts</button>
+        <button onclick="showTab('fraud')">Fraud Flags</button>
+        <button onclick="showTab('recurring')">Recurring Billing</button>
+        <button onclick="showTab('revenue')">Revenue Shares</button>
+      </div>
+      <div id="transactionsTab"><div class="loading">Loading...</div></div>
+      <div id="invoicesTab" style="display:none"><div class="loading">Loading...</div></div>
+      <div id="payoutsTab" style="display:none"><div class="loading">Loading...</div></div>
+      <div id="fraudTab" style="display:none"><div class="loading">Loading...</div></div>
+      <div id="recurringTab" style="display:none"><div class="loading">Loading...</div></div>
+      <div id="revenueTab" style="display:none"><div class="loading">Loading...</div></div>
+    </div>
+  </div>
+
+  <script>
+    let financeData = null;
+
+    async function loadFinanceData() {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) { window.location.href = '/login.html'; return; }
+        const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+        const res = await fetch('/api/admin/finance', { headers });
+        if (res.status === 401 || res.status === 403) { window.location.href = '/login.html'; return; }
+        financeData = await res.json();
+
+        // Stats
+        document.getElementById('totalRevenue').textContent = formatMoney(financeData.total_revenue);
+        document.getElementById('totalRefunds').textContent = formatMoney(financeData.total_refunds);
+        document.getElementById('totalWalletBalance').textContent = formatMoney(financeData.total_wallet_balance);
+        document.getElementById('totalVendorPayouts').textContent = formatMoney(financeData.total_vendor_payouts);
+        document.getElementById('totalRevenueShares').textContent = formatMoney(financeData.total_revenue_shares);
+        document.getElementById('totalInvoices').textContent = `${financeData.unpaid_invoices || 0} (${formatMoney(financeData.unpaid_invoices_total)})`;
+        document.getElementById('activeRecurring').textContent = (financeData.active_recurring || []).length;
+
+        // Providers
+        renderProviders(financeData.providers || []);
+        // Payment methods
+        renderPaymentMethods(financeData.payment_methods || []);
+        // Charts
+        renderCurrencyChart(financeData.by_currency || []);
+        renderProviderChart(financeData.by_provider || []);
+        // Tables
+        renderTransactions(financeData.recent_transactions || []);
+        renderInvoices(financeData.invoices || []);
+        renderPayouts(financeData.payouts || []);
+        renderFraudFlags(financeData.fraud_flags || []);
+        renderRecurring(financeData.active_recurring || []);
+        renderRevenueShares(financeData.revenue_shares || []);
+      } catch (err) {
+        console.error('Failed to load finance data:', err);
+      }
+    }
+
+    function formatMoney(v) {
+      const n = Number(v || 0);
+      return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
+    }
+
+    function renderProviders(providers) {
+      const container = document.getElementById('providers');
+      if (!providers.length) { container.innerHTML = '<div class="empty-state">No providers configured</div>'; return; }
+      container.innerHTML = providers.map(p => `
+        <span class="provider-chip">
+          <span class="dot ${p.is_active ? 'active' : 'inactive'}"></span>
+          ${p.provider_name}
+        </span>`).join('');
+    }
+
+    function renderPaymentMethods(rows) {
+      const container = document.getElementById('paymentMethodChart');
+      if (!rows.length) { container.innerHTML = '<div class="empty-state">No payment methods</div>'; return; }
+      const max = Math.max(...rows.map(r => Number(r.count) || 0), 1);
+      container.innerHTML = rows.map(r => {
+        const h = Math.max(4, Math.round((Number(r.count) / max) * 200));
+        return `
+          <div class="chart-col">
+            <div class="chart-bar" style="height:${h}px;background:#14b8a6" title="${r.method_type}: ${r.count}"></div>
+            <div class="chart-label">${r.method_type} (${r.count})</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderCurrencyChart(rows) {
+      const container = document.getElementById('currencyChart');
+      if (!rows.length) { container.innerHTML = '<div class="empty-state">No data</div>'; return; }
+      const max = Math.max(...rows.map(r => Number(r.total) || 0), 1);
+      container.innerHTML = rows.map(r => {
+        const h = Math.max(4, Math.round((Number(r.total) / max) * 200));
+        return `
+          <div class="chart-col">
+            <div class="chart-bar" style="height:${h}px" title="${r.currency}: ${formatMoney(r.total)}"></div>
+            <div class="chart-label">${r.currency} (${r.count})</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderProviderChart(rows) {
+      const container = document.getElementById('providerChart');
+      if (!rows.length) { container.innerHTML = '<div class="empty-state">No data</div>'; return; }
+      const max = Math.max(...rows.map(r => Number(r.count) || 0), 1);
+      container.innerHTML = rows.map(r => {
+        const h = Math.max(4, Math.round((Number(r.count) / max) * 200));
+        return `
+          <div class="chart-col">
+            <div class="chart-bar" style="height:${h}px;background:#a855f7" title="${r.provider}: ${r.count}"></div>
+            <div class="chart-label">${r.provider} (${r.count})</div>
+          </div>`;
+      }).join('');
+    }
+
+    function statusBadge(status) {
+      const map = {
+        completed: 'badge-success', success: 'badge-success', paid: 'badge-success', active: 'badge-success',
+        pending: 'badge-warning', unpaid: 'badge-warning', cancelled: 'badge-warning',
+        refunded: 'badge-info', invoice: 'badge-info',
+        flagged: 'badge-danger', failed: 'badge-danger', rejected: 'badge-danger'
+      };
+      return `<span class="badge ${map[status] || 'badge-info'}">${status || 'unknown'}</span>`;
+    }
+
+    function renderTransactions(rows) {
+      const container = document.getElementById('transactionsTab');
+      if (!rows.length) { container.innerHTML = '<div class="empty-state">No transactions</div>'; return; }
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>ID</th><th>Type</th><th>Provider</th><th>Amount</th><th>Currency</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            ${rows.map(t => `
+              <tr>
+                <td>${t.id}</td>
+                <td>${t.transaction_type}</td>
+                <td>${t.provider}</td>
+                <td>${Number(t.amount).toLocaleString()}</td>
+                <td>${t.currency}</td>
+                <td>${statusBadge(t.status)}</td>
+                <td>${new Date(t.created_at).toLocaleString()}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function renderInvoices(rows) {
+      const container = document.getElementById('invoicesTab');
+      if (!rows.length) { container.innerHTML = '<div class="empty-state">No invoices</div>'; return; }
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>#</th><th>User</th><th>Invoice #</th><th>Amount</th><th>Currency</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            ${rows.map(i => `
+              <tr>
+                <td>${i.id}</td>
+                <td>${i.user_id}</td>
+                <td>${i.invoice_number}</td>
+                <td>${Number(i.amount).toLocaleString()}</td>
+                <td>${i.currency}</td>
+                <td>${statusBadge(i.status)}</td>
+                <td>${new Date(i.created_at).toLocaleDateString()}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function renderPayouts(rows) {
+      const container = document.getElementById('payoutsTab');
+      if (!rows.length) { container.innerHTML = '<div class="empty-state">No vendor payouts</div>'; return; }
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>ID</th><th>Vendor</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            ${rows.map(p => `
+              <tr>
+                <td>${p.id}</td>
+                <td>${p.vendor_id}</td>
+                <td>${Number(p.amount).toLocaleString()}</td>
+                <td>${p.method}</td>
+                <td>${statusBadge(p.status)}</td>
+                <td>${new Date(p.created_at).toLocaleDateString()}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function renderFraudFlags(rows) {
+      const container = document.getElementById('fraudTab');
+      if (!rows.length) { container.innerHTML = '<div class="empty-state">No fraud flags detected</div>'; return; }
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>ID</th><th>User</th><th>Score</th><th>Type</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            ${rows.map(f => `
+              <tr>
+                <td>${f.id}</td>
+                <td>${f.user_id}</td>
+                <td>${Number(f.fraud_score).toFixed(0)}</td>
+                <td>${f.fraud_type}</td>
+                <td>${statusBadge(f.status)}</td>
+                <td>${new Date(f.created_at).toLocaleString()}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function renderRecurring(rows) {
+      const container = document.getElementById('recurringTab');
+      if (!rows.length) { container.innerHTML = '<div class="empty-state">No active recurring billing</div>'; return; }
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>ID</th><th>User</th><th>Plan</th><th>Amount</th><th>Currency</th><th>Cycle</th><th>Next Billing</th><th>Status</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td>${r.id}</td>
+                <td>${r.user_id}</td>
+                <td>${r.plan_id}</td>
+                <td>${Number(r.amount).toLocaleString()}</td>
+                <td>${r.currency}</td>
+                <td>${r.billing_cycle}</td>
+                <td>${new Date(r.next_billing_date).toLocaleDateString()}</td>
+                <td>${statusBadge(r.status)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function renderRevenueShares(rows) {
+      const container = document.getElementById('revenueTab');
+      if (!rows.length) { container.innerHTML = '<div class="empty-state">No revenue shares</div>'; return; }
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>ID</th><th>Advertiser</th><th>Transaction</th><th>Total</th><th>Platform</th><th>Advertiser</th><th>Date</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td>${r.id}</td>
+                <td>${r.advertiser_id}</td>
+                <td>${r.transaction_id}</td>
+                <td>${Number(r.total_amount).toLocaleString()}</td>
+                <td>${Number(r.platform_share).toLocaleString()}</td>
+                <td>${Number(r.advertiser_share).toLocaleString()}</td>
+                <td>${new Date(r.created_at).toLocaleDateString()}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function showTab(tab) {
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      ['transactionsTab', 'invoicesTab', 'payoutsTab', 'fraudTab', 'recurringTab', 'revenueTab'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
+      });
+      const map = { transactions: 'transactionsTab', invoices: 'invoicesTab', payouts: 'payoutsTab', fraud: 'fraudTab', recurring: 'recurringTab', revenue: 'revenueTab' };
+      document.getElementById(map[tab]).style.display = 'block';
+    }
+
+    loadFinanceData();
+  </script>
+</body>
+</html>

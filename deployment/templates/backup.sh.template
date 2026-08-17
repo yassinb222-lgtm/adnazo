@@ -1,0 +1,19 @@
+#!/bin/sh
+# SQLite disaster-recovery backup TEMPLATE — copy to /usr/local/bin/adnazo-backup.sh
+# This wrapper calls the Node orchestrator (encrypted + off-site).
+# Operator-installed: this file is a template and is NOT installed by application startup.
+# Requires: Node.js, BACKUP_ENCRYPTION_KEY, and off-site credentials in the environment.
+set -eu
+
+APP_ROOT="${APP_ROOT:-/app}"
+cd "$APP_ROOT"
+
+LOCK="${BACKUP_DIR:-/app/backups}/.backup.lock"
+mkdir -p "${BACKUP_DIR:-/app/backups}"
+
+if [ -f "$LOCK" ]; then
+  echo "backup already in progress" >&2
+  exit 1
+fi
+
+node scripts/backup-cli.js backup scheduled

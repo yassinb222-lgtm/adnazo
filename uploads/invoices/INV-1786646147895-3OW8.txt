@@ -1,0 +1,11 @@
+=== ADNAZO INVOICE ===
+Order: ADN-1786646147895-FG43W
+Date: 2026-08-13T18:35:47.895Z
+--- Items ---
+I12 x1 @ 50 = 50
+--- Tax Summary ---
+Subtotal: 50
+Tax (20%): 10
+Shipping: 25
+Discount: -0
+TOTAL: 85

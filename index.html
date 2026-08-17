@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" href="/favicon.ico" />
+  <title>Adnazo — سوق الإعلانات</title>
+  <meta name="description" content="سوق الإعلانات الرقمية لوسائل التواصل الاجتماعي" />
+  <meta name="theme-color" content="#635BFF" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/colors.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="styles/dark-mode.css" />
+  <script src="/src/pwa.js" defer></script>
+</head>
+
+<body class="home-page"><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <a href="#main" class="skip-link">تخطي إلى المحتوى</a>
+
+  <!-- ===== Modern Sticky Header ===== -->
+  <header class="topbar">
+    <div class="topbar-wrap">
+      <div class="brand-block">
+        <a href="index.html" class="brand-logo">Adnazo</a>
+      </div>
+      <div class="header-search" role="search">
+        <span class="header-search-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+        <input id="headerSearchInput" type="search" placeholder="ابحث عن إعلان، منتج، علامة..." aria-label="بحث عام" autocomplete="off" />
+      </div>
+      <div class="header-actions">
+        <button id="langToggle" class="icon-btn" aria-label="تغيير اللغة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </button>
+        <button id="notificationIcon" class="icon-btn" aria-label="الإشعارات">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge" id="headerNotifBadge" hidden>0</span>
+        </button>
+        <button id="favoritesIcon" class="icon-btn" aria-label="المفضلة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+        <button id="messagesIcon" class="icon-btn" aria-label="الرسائل">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button id="themeToggle" class="icon-btn" aria-label="تبديل الوضع الداكن">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <div class="profile-menu">
+          <button id="profileBtn" class="icon-btn" aria-label="القائمة">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </button>
+          <div class="profile-menu-content" id="profileMenu">
+            <a href="dashboard.html">لوحة التحكم</a>
+            <a href="messages.html">الرسائل</a>
+            <a href="pricing.html">الاشتراكات</a>
+            <a href="login.html">تسجيل الدخول</a>
+            <a href="register.html">إنشاء حساب</a>
+          </div>
+        </div>
+        <a href="login.html" class="btn btn-secondary btn-sm hide-mobile">دخول</a>
+        <a href="register.html" class="btn btn-primary btn-sm hide-mobile">تسجيل</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Hero Section ===== -->
+  <section class="hero-panel">
+    <div class="hero-copy">
+      <span class="eyebrow">سوق الإعلانات الرقمية</span>
+      <h1>اكتشف أفضل إعلانات وسائل التواصل الاجتماعي في سوق عربي متكامل</h1>
+      <p>تصفح أحدث إعلانات منصات التواصل الرقمي، وفرزها حسب الدولة والفئة والمنصة.</p>
+      <div class="hero-search" role="search">
+        <input id="heroSearchInput" type="search" placeholder="ابحث عن إعلان، منتج، علامة تجارية..." aria-label="بحث" />
+        <button class="btn btn-primary" onclick="applySearch(document.getElementById('heroSearchInput').value)">بحث</button>
+      </div>
+      <div class="category-shortcuts">
+        <a href="#categories"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> إلكترونيات</a>
+        <a href="#categories"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-6l2-5h9l4 5h3v6h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9 17h6"/></svg> سيارات</a>
+        <a href="#categories"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> عقارات</a>
+        <a href="#categories"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg> موضة</a>
+        <a href="#categories"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg> مطاعم</a>
+        <a href="#categories"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg> خدمات</a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><span class="stat-value" id="statAds">—</span><span class="stat-label">إعلان نشط</span></div>
+      <div class="stat-item"><span class="stat-value" id="statProducts">—</span><span class="stat-label">منتج</span></div>
+      <div class="stat-item"><span class="stat-value" id="statBrands">—</span><span class="stat-label">علامة تجارية</span></div>
+      <div class="stat-item"><span class="stat-value" id="statUsers">—</span><span class="stat-label">مستخدم</span></div>
+    </div>
+  </section>
+
+  <main id="main" class="page-shell">
+    <!-- ===== Filters Panel ===== -->
+    <section class="filters-panel" aria-labelledby="filtersTitle">
+      <div class="filters-header">
+        <div>
+          <h2 id="filtersTitle">عوامل التصفية</h2>
+          <p>اختر الدولة، المدينة، الفئة والمنصة لاستعراض الإعلانات المناسبة.</p>
+        </div>
+        <div class="results-meta" id="resultsMeta">جارٍ التحميل...</div>
+      </div>
+      <form id="filtersForm" class="filters-form">
+        <div class="filter-item">
+          <label for="countrySelect">الدولة</label>
+          <select id="countrySelect"><option value="">كل الدول</option></select>
+        </div>
+        <div class="filter-item">
+          <label for="regionSelect">المنطقة / المدينة</label>
+          <select id="regionSelect"><option value="">كل المدن</option></select>
+        </div>
+        <div class="filter-item">
+          <label for="categorySelect">الفئة</label>
+          <select id="categorySelect"><option value="">كل الفئات</option></select>
+        </div>
+        <div class="filter-item">
+          <label for="platformSelect">المنصة</label>
+          <select id="platformSelect"><option value="">كل المنصات</option></select>
+        </div>
+        <div class="filter-item">
+          <label for="brandSelect">العلامة التجارية</label>
+          <select id="brandSelect"><option value="">كل العلامات</option></select>
+        </div>
+        <div class="filter-item">
+          <label for="sortSelect">الترتيب</label>
+          <select id="sortSelect">
+            <option value="newest">الأحدث</option>
+            <option value="oldest">الأقدم</option>
+            <option value="most_viewed">الأكثر مشاهدة</option>
+            <option value="most_popular">الأكثر شعبية</option>
+          </select>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== Featured Ads Carousel ===== -->
+    <section class="section-header">
+      <div>
+        <h2>إعلانات مميزة</h2>
+        <p class="section-description">أفضل الإعلانات المميزة والموثقة</p>
+      </div>
+    </section>
+    <div class="carousel" id="featuredCarousel">
+      <button class="carousel-nav carousel-prev" aria-label="السابق">‹</button>
+      <div class="carousel-track" id="featuredAdsTrack"></div>
+      <button class="carousel-nav carousel-next" aria-label="التالي">›</button>
+    </div>
+
+    <!-- ===== Top Categories ===== -->
+    <section class="section-header">
+      <div>
+        <h2 id="categories">الفئات الرئيسية</h2>
+        <p class="section-description">تصفح حسب الفئة</p>
+      </div>
+    </section>
+    <div class="categories-grid" id="categoriesGrid">
+      <div class="category-card"><span class="cat-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span><h4>إلكترونيات</h4><p class="category-stats">1.2K إعلان</p></div>
+      <div class="category-card"><span class="cat-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-6l2-5h9l4 5h3v6h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9 17h6"/></svg></span><h4>سيارات</h4><p class="category-stats">980 إعلان</p></div>
+      <div class="category-card"><span class="cat-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><h4>عقارات</h4><p class="category-stats">850 إعلان</p></div>
+      <div class="category-card"><span class="cat-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span><h4>موضة</h4><p class="category-stats">720 إعلان</p></div>
+      <div class="category-card"><span class="cat-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><h4>ساعات</h4><p class="category-stats">540 إعلان</p></div>
+      <div class="category-card"><span class="cat-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span><h4>حواسيب</h4><p class="category-stats">480 إعلان</p></div>
+    </div>
+
+    <!-- ===== Popular Brands ===== -->
+    <section class="section-header">
+      <div>
+        <h2>علامات تجارية رائجة</h2>
+        <p class="section-description">أشهر العلامات في السوق</p>
+      </div>
+    </section>
+    <div class="brand-carousel" id="brandCarousel">
+      <div class="brand-carousel-item"><span class="brand-logo-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"/></svg></span><span>Apple</span></div>
+      <div class="brand-carousel-item"><span class="brand-logo-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"/></svg></span><span>Samsung</span></div>
+      <div class="brand-carousel-item"><span class="brand-logo-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"/></svg></span><span>Nike</span></div>
+      <div class="brand-carousel-item"><span class="brand-logo-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"/></svg></span><span>Adidas</span></div>
+      <div class="brand-carousel-item"><span class="brand-logo-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"/></svg></span><span>Sony</span></div>
+      <div class="brand-carousel-item"><span class="brand-logo-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"/></svg></span><span>LG</span></div>
+    </div>
+
+    <!-- ===== Ads Grid ===== -->
+    <section class="section-header">
+      <div>
+        <h2>الإعلانات النشطة</h2>
+        <p class="section-description">استعرض أحدث الإعلانات</p>
+      </div>
+    </section>
+    <div class="ads-grid" id="adsGrid"></div>
+
+    <!-- ===== Trending Searches ===== -->
+    <section class="section-header">
+      <div>
+        <h2>عمليات البحث الرائجة</h2>
+        <p class="section-description">الأكثر بحثاً الآن</p>
+      </div>
+    </section>
+    <div id="trendingSearches" class="trending-search-list"></div>
+
+    <!-- ===== Statistics ===== -->
+    <section class="section-header">
+      <div>
+        <h2>إحصائيات المنصة</h2>
+        <p class="section-description">نمو سوق الإعلانات</p>
+      </div>
+    </section>
+    <div class="stats-hero-grid">
+      <div class="stat-hero-item"><span class="value" id="statTotalAds">—</span><span class="label">إعلان</span></div>
+      <div class="stat-hero-item"><span class="value" id="statTotalBrands">—</span><span class="label">علامة تجارية</span></div>
+      <div class="stat-hero-item"><span class="value" id="statTotalUsers">—</span><span class="label">مستخدم</span></div>
+      <div class="stat-hero-item"><span class="value" id="statTotalProducts">—</span><span class="label">منتج</span></div>
+    </div>
+  </main>
+
+  <!-- ===== Professional Footer ===== -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Adnazo</h4>
+        <p style="color:var(--text-secondary);font-size:var(--font-size-sm);">سوق الإعلانات الرقمية لوسائل التواصل الاجتماعي في العالم العربي.</p>
+      </div>
+      <div class="footer-col">
+        <h4>روابط سريعة</h4>
+        <ul>
+          <li><a href="index.html">الرئيسية</a></li>
+          <li><a href="advertiser-dashboard.html">لوحة المعلن</a></li>
+          <li><a href="admin-dashboard.html">لوحة المدير</a></li>
+          <li><a href="brand-directory.html">العلامات التجارية</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>الدعم</h4>
+        <ul>
+          <li><a href="pricing.html">الاشتراكات</a></li>
+          <li><a href="register.html">إنشاء حساب</a></li>
+          <li><a href="login.html">تسجيل الدخول</a></li>
+          <li><a href="market-intelligence.html">ذكاء السوق</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>تابعنا</h4>
+        <ul>
+          <li><a href="#">فيسبوك</a></li>
+          <li><a href="#">إنستغرام</a></li>
+          <li><a href="#">تيك توك</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Adnazo. جميع الحقوق محفوظة.</div>
+  </footer>
+
+  <!-- ===== Mobile Bottom Nav ===== -->
+  <nav class="mobile-bottom-nav" aria-label="التنقل السفلي">
+    <nav>
+      <a href="index.html" class="active"><span class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>الرئيسية</a>
+      <a href="search.html"><span class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>بحث</a>
+      <a href="messages.html"><span class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>رسائل</a>
+      <a href="dashboard.html"><span class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>حسابي</a>
+    </nav>
+  </nav>
+
+  <!-- ===== Floating Action Button ===== -->
+  <button class="fab" onclick="window.location.href='add-ad.html'" aria-label="إضافة إعلان">+</button>
+
+  <!-- ===== Mobile Search Overlay ===== -->
+  <div class="mobile-search-overlay" id="mobileSearchOverlay">
+    <input type="search" placeholder="ابحث..." autofocus oninput="applySearch(this.value)" />
+    <button class="btn btn-secondary" onclick="document.getElementById('mobileSearchOverlay').classList.remove('open')">إغلاق</button>
+  </div>
+
+  <script src="mock-api.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Header search on mobile shows overlay, on desktop applies search
+    document.getElementById('headerSearchInput')?.addEventListener('input', (e) => applySearch(e.target.value));
+    document.getElementById('heroSearchInput')?.addEventListener('input', (e) => applySearch(e.target.value));
+
+    // Profile menu toggle
+    document.getElementById('profileBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('profileMenu').classList.toggle('open');
+    });
+    document.addEventListener('click', () => document.getElementById('profileMenu')?.classList.remove('open'));
+
+    // Carousel navigation
+    const track = document.getElementById('featuredAdsTrack');
+    document.querySelector('.carousel-prev')?.addEventListener('click', () => { if (track) track.scrollBy({ left: -320, behavior: 'smooth' }); });
+    document.querySelector('.carousel-next')?.addEventListener('click', () => { if (track) track.scrollBy({ left: 320, behavior: 'smooth' }); });
+
+    // Load platform stats
+    async function loadPlatformStats() {
+      try {
+        const res = await fetch('http://localhost:3000/api/stats');
+        if (res.ok) {
+          const stats = await res.json();
+          document.getElementById('statAds').textContent = stats.ads || 0;
+          document.getElementById('statProducts').textContent = stats.products || 0;
+          document.getElementById('statBrands').textContent = stats.brands || 0;
+          document.getElementById('statUsers').textContent = stats.users || 0;
+          document.getElementById('statTotalAds').textContent = stats.ads || 0;
+          document.getElementById('statTotalBrands').textContent = stats.brands || 0;
+          document.getElementById('statTotalUsers').textContent = stats.users || 0;
+          document.getElementById('statTotalProducts').textContent = stats.products || 0;
+        }
+      } catch (e) {}
+    }
+    loadPlatformStats();
+  </script>
+</body>
+</html>

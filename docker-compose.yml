@@ -1,0 +1,73 @@
+version: "3.9"
+
+services:
+
+  app:
+
+    build: .
+
+    container_name: adsmarket-app
+
+    restart: always
+
+    ports:
+      - "3000:3000"
+
+    env_file:
+      - .env
+
+    environment:
+      REDIS_HOST: redis
+      MEILI_HOST: http://meilisearch:7700
+
+    depends_on:
+      redis:
+        condition: service_started
+      meilisearch:
+        condition: service_healthy
+
+  redis:
+
+    image: redis:7
+
+    container_name: adsmarket-redis
+
+    restart: always
+
+    ports:
+      - "127.0.0.1:6379:6379"
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  meilisearch:
+
+    image: getmeili/meilisearch:v1.11
+
+    container_name: adsmarket-meilisearch
+
+    restart: unless-stopped
+
+    environment:
+      MEILI_ENV: development
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-}
+
+    volumes:
+      - meili_data:/meili_data
+
+    ports:
+      - "127.0.0.1:7700:7700"
+
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:7700/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  meili_data:

@@ -1,0 +1,54 @@
+const fs = require('fs');
+const path = require('path');
+const Database = require('better-sqlite3');
+
+const dbPath = path.join(__dirname, 'adsmarket.db');
+const sqlPath = path.join(__dirname, 'migrations', 'seed_marketplace_data.sql');
+
+console.log('Reading SQL file...');
+const sql = fs.readFileSync(sqlPath, 'utf8');
+console.log('SQL file size: ' + (sql.length / 1024).toFixed(1) + ' KB');
+
+const db = new Database(dbPath);
+db.pragma('journal_mode = WAL');
+
+console.log('Applying seed data...');
+
+try {
+  const transaction = db.transaction(() => {
+    db.exec(sql);
+  });
+  transaction();
+  console.log('✅ Seed data applied successfully!');
+} catch (err) {
+  console.error('❌ Error:', err.message);
+  console.error('Context:', err.stack);
+}
+
+// Verify counts
+console.log('\n--- Verification ---');
+const tables = ['advertisers', 'categories', 'brands', 'products', 'ads'];
+for (const t of tables) {
+  try {
+    const count = db.prepare('SELECT COUNT(*) as count FROM ' + t).get();
+    console.log('  ' + t + ': ' + count.count);
+  } catch (e) {
+    console.log('  ' + t + ': table not found');
+  }
+}
+
+// Show sample data
+console.log('\n--- Sample Ads ---');
+try {
+  const sampleAds = db.prepare('SELECT id, title, brand, product_name, country, city, category, platform, status, views, clicks, favorites FROM ads WHERE product_name IS NOT NULL ORDER BY id DESC LIMIT 5').all();
+  sampleAds.forEach(a => {
+    console.log('  Ad #' + a.id + ': ' + a.title);
+    console.log('    Brand: ' + a.brand + ' | Product: ' + a.product_name);
+    console.log('    Location: ' + a.city + ', ' + a.country + ' | Platform: ' + a.platform);
+    console.log('    Status: ' + a.status + ' | Views: ' + a.views + ' | Clicks: ' + a.clicks + ' | Favorites: ' + a.favorites);
+  });
+} catch (e) {
+  console.log('  Error querying ads: ' + e.message);
+}
+
+db.close();

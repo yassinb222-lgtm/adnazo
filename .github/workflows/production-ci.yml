@@ -1,0 +1,151 @@
+name: Adnazo Production CI
+
+
+
+on:
+
+  push:
+
+    branches: [main, production]
+
+  pull_request:
+
+    branches: [main]
+
+
+
+jobs:
+
+  test:
+
+    runs-on: ubuntu-latest
+
+    env:
+
+      JWT_SECRET: ci-test-jwt-secret-minimum-32-characters-long
+
+      NODE_ENV: test
+
+      REDIS_DISABLED: true
+
+      ALLOWED_ORIGINS: https://adnazo.com,https://www.adnazo.com
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+
+        with:
+
+          node-version: 20
+
+          cache: npm
+
+      - run: npm ci || npm install
+
+      - run: node apply-ai-marketplace.js
+
+      - name: Tier 0 remediation tests
+
+        run: npm run test:tier0
+
+      - name: Tier 1 hardening tests
+
+        run: npm run test:tier1
+
+      - name: Payment webhook signature tests
+
+        env:
+
+          STRIPE_WEBHOOK_SECRET: whsec_ci_test_webhook_secret_32chars
+
+        run: node test/tier1-stripe-webhook-tests.js
+
+      - run: node test/production-readiness-tests.js
+
+      - run: node test/payment-integration-tests.js
+
+      - run: node test/run-production-regression.js
+
+      - name: Launch verification module
+        run: node -e "const v=require('./src/launch/launch-verification'); console.log('Launch verification exports:', Object.keys(v).join(', '))"
+
+
+
+  security:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+
+        with:
+
+          node-version: 20
+
+      - run: npm ci || npm install
+
+      - run: npm audit --audit-level=high || true
+
+      - name: Security hardening check
+
+        env:
+
+          JWT_SECRET: ci-test-jwt-secret-minimum-32-characters-long
+
+          NODE_ENV: test
+
+        run: node -e "const s=require('./src/production/security-hardening');const r=s.runOwaspAudit();if(r.security_score<99)process.exit(1);console.log('Security score:',r.security_score)"
+
+
+
+  docker:
+
+    runs-on: ubuntu-latest
+
+    needs: [test, security]
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - run: docker build -f Dockerfile.production -t adnazo:production .
+
+      - name: Validate production compose includes nginx
+
+        run: grep -q 'nginx:' docker-compose.production.yml
+
+
+
+  load-test:
+
+    runs-on: ubuntu-latest
+
+    needs: [test]
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+
+        with:
+
+          node-version: 20
+
+      - run: npm ci || npm install
+
+      - name: Simulated load test
+
+        env:
+
+          JWT_SECRET: ci-test-jwt-secret-minimum-32-characters-long
+
+          NODE_ENV: test
+
+        run: node scripts/load-test.js --users 1000 --simulated
+

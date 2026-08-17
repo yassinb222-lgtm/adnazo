@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة المعلن المتقدمة</title>
+  <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+  <style>
+    .dashboard-shell { display: grid; gap: 24px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+    .stat-card { background:var(--bg-card,var(--surface,#fff)); border-radius: 20px; padding: 18px; box-shadow: 0 16px 36px rgba(15,23,42,.08); }
+    .stat-card .label { color: #425466; font-size: .95rem; }
+    .stat-card .value { font-size: 1.7rem; font-weight: 800; color: #635BFF; margin-top: 8px; }
+    .card { background:var(--bg-card,var(--surface,#fff)); border-radius: 20px; padding: 22px; box-shadow: 0 16px 36px rgba(15,23,42,.08); }
+    .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom: 16px; }
+    .pill { display: inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; background:#F4F3FF; color:#4338ca; font-weight:700; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { padding:12px 10px; border-bottom:1px solid #e5e7eb; text-align:right; }
+    th { background:var(--bg-secondary); }
+    .actions button, .actions a { margin-left:8px; margin-top:6px; }
+    .status-chip { padding:6px 10px; border-radius:999px; font-size:.85rem; font-weight:700; display:inline-block; }
+    .status-active { background:#dcfce7; color:#166534; }
+    .status-pending { background:#fef3c7; color:#92400e; }
+    .status-rejected { background:#fee2e2; color:#991b1b; }
+    .status-archived { background:#E5E7EB; color:var(--text-secondary); }
+    .form-grid { display:grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap:16px; }
+    .field { display:flex; flex-direction:column; gap:8px; }
+    .field label { font-weight:700; color:#425466; }
+    .field input, .field select, .field textarea { border:1px solid #dbe4ee; border-radius:14px; padding:10px 12px; }
+    .field textarea { min-height:110px; resize:vertical; }
+    .chart-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
+    .chart-box { height: 160px; background: linear-gradient(180deg, #f8fbff 0%, #eef5ff 100%); border-radius:18px; padding:16px; display:flex; align-items:flex-end; gap:8px; }
+    .chart-box span { flex:1; background: linear-gradient(180deg, #635BFF 0%, #60a5fa 100%); border-radius: 10px 10px 4px 4px; }
+    @media (max-width: 900px) { .form-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body class="dashboard-page"><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-logo">لوحة المعلن المتقدمة</div>
+        <p>إدارة الإعلانات، الإحصائيات، والحالة في مكان واحد.</p>
+      </div>
+      <nav class="main-nav">
+        <a href="index.html">الرئيسية</a>
+        <a href="advertiser-dashboard.html">لوحة سابقة</a>
+        <a href="brand-directory.html">العلامات</a>
+      </nav>
+    </header>
+
+    <main class="dashboard-shell">
+      <section class="card">
+        <div class="toolbar">
+          <div>
+            <h2>لوحة التحكم</h2>
+            <p class="section-description">ملخص سريع لأداء الإعلانات الخاصة بك.</p>
+          </div>
+          <button class="btn-primary" onclick="openCreateModal()">+ إضافة إعلان</button>
+        </div>
+        <div id="summaryStats" class="stats-grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <div>
+            <h2>الإعلانات</h2>
+            <p class="section-description">إدارة الإعلانات، الحالة، والعمليات المتكررة.</p>
+          </div>
+          <div class="pill">إجمالي: <span id="adsCount">0</span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>العنوان</th>
+                <th>الحالة</th>
+                <th>المنصة</th>
+                <th>الدولة</th>
+                <th>الجنس المستهدف</th>
+                <th>اللغة</th>
+                <th>المشاهدات</th>
+                <th>النقرات</th>
+                <th>المفضلة</th>
+                <th>المشاركات</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="adsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <div>
+            <h2>الإحصائيات</h2>
+            <p class="section-description">أداء يومي وشهري مع مؤشرات التفاعل الأساسية.</p>
+          </div>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-box" id="dailyViewsChart"></div>
+          <div class="chart-box" id="monthlyViewsChart"></div>
+          <div class="chart-box" id="clicksChart"></div>
+          <div class="chart-box" id="favoritesChart"></div>
+          <div class="chart-box" id="sharesChart"></div>
+        </div>
+      </section>
+    <!-- NEW: Ads Overview Section -->
+    <section class="card">
+      <div class="toolbar">
+        <div>
+          <h2>نظرة عامة على الإعلانات</h2>
+          <p class="section-description">إحصائيات شاملة لحالة الإعلانات.</p>
+        </div>
+      </div>
+      <div class="stats-grid" id="adsOverviewStats"></div>
+    </section>
+
+    <!-- NEW: Products Overview Section -->
+    <section class="card">
+      <div class="toolbar">
+        <div>
+          <h2>نظرة عامة على المنتجات</h2>
+          <p class="section-description">أداء المنتجات الأكثر مشاهدة وتفضيلاً.</p>
+        </div>
+      </div>
+      <div class="stats-grid" id="productsOverviewStats"></div>
+      <div style="margin-top:20px;">
+        <h3>المنتجات الأكثر مشاهدة</h3>
+        <div class="table-wrap" style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>المنتج</th>
+                <th>السعر</th>
+                <th>المشاهدات</th>
+                <th>المفضلات</th>
+              </tr>
+            </thead>
+            <tbody id="topProductsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW: Brands Overview Section -->
+    <section class="card">
+      <div class="toolbar">
+        <div>
+          <h2>نظرة عامة على العلامات التجارية</h2>
+          <p class="section-description">إحصائيات العلامات التجارية وأداؤها.</p>
+        </div>
+      </div>
+      <div class="stats-grid" id="brandsOverviewStats"></div>
+    </section>
+
+    <!-- NEW: Analytics Section -->
+    <section class="card">
+      <div class="toolbar">
+        <div>
+          <h2>التحليلات</h2>
+          <p class="section-description">تحليل المشاهدات والنقرات والمفضلات والنمو الشهري.</p>
+        </div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-box" id="viewsChart"></div>
+        <div class="chart-box" id="clicksChart"></div>
+        <div class="chart-box" id="favoritesChart"></div>
+        <div class="chart-box" id="monthlyGrowthChart"></div>
+      </div>
+    </section>
+
+    <!-- NEW: Subscription Status Section -->
+    <section class="card">
+      <div class="toolbar">
+        <div>
+          <h2>حالة الاشتراك</h2>
+          <p class="section-description">معلومات الاشتراك الحالي والباقي.</p>
+        </div>
+        <button class="btn-primary" onclick="window.location.href='pricing.html'">ترقية الاشتراك</button>
+      </div>
+      <div class="stats-grid" id="subscriptionStats"></div>
+    </section>
+
+    <!-- NEW: Verification Center Section -->
+    <section class="card">
+      <div class="toolbar">
+        <div>
+          <h2>مركز التحقق</h2>
+          <p class="section-description">تحقق من حسابك لزيادة مصداقيتك.</p>
+        </div>
+      </div>
+      <div id="verificationContent"></div>
+    </section>
+
+    <!-- NEW: Verification Status Section -->
+    <section class="card">
+      <div class="toolbar">
+        <div>
+          <h2>حالة التحقق</h2>
+          <p class="section-description">حالة التحقق من الحساب والوثائق المطلوبة.</p>
+        </div>
+        <button class="btn-primary" onclick="window.location.href='admin-verification-dashboard.html'">إدارة التحقق</button>
+      </div>
+      <div class="stats-grid" id="verificationStats"></div>
+    </section>
+  </div>
+
+  <div id="modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); align-items:center; justify-content:center; padding:20px; z-index:999;">
+    <div style="background:var(--bg-card,var(--surface,#fff)); width:min(760px, 100%); border-radius:24px; padding:24px;">
+      <div class="toolbar">
+        <h3 id="modalTitle">إضافة إعلان</h3>
+        <button class="btn delete" onclick="closeModal()">إغلاق</button>
+      </div>
+      <form id="adForm" class="form-grid">
+        <div class="field">
+          <label>عنوان الإعلان</label>
+          <input name="title" required />
+        </div>
+        <div class="field">
+          <label>الحالة</label>
+          <select name="status">
+            <option value="active">Active</option>
+            <option value="pending_review">Pending Review</option>
+            <option value="rejected">Rejected</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+        <div class="field" style="grid-column:1 / -1;">
+          <label>الوصف</label>
+          <textarea name="description"></textarea>
+        </div>
+        <div class="field">
+          <label>الصور</label>
+          <input type="file" name="images" multiple accept="image/*" />
+        </div>
+        <div class="field">
+          <label>الفيديو</label>
+          <input type="file" name="video" accept="video/*" />
+        </div>
+        <div class="field">
+          <label>المدينة</label>
+          <input name="city" />
+        </div>
+        <div class="field">
+          <label>الدولة</label>
+          <input name="country" />
+        </div>
+        <div class="field">
+          <label>الفئة</label>
+          <input name="category" />
+        </div>
+        <div class="field">
+          <label>المنصة</label>
+          <select name="platform" id="platformSelect">
+            <option value="">اختر المنصة</option>
+            <option value="Facebook">Facebook</option>
+            <option value="Instagram">Instagram</option>
+            <option value="TikTok">TikTok</option>
+            <option value="YouTube">YouTube</option>
+            <option value="Snapchat">Snapchat</option>
+            <option value="Pinterest">Pinterest</option>
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="X">X (Twitter)</option>
+            <option value="Telegram">Telegram</option>
+            <option value="WhatsApp">WhatsApp</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>الجنس المستهدف</label>
+          <select name="gender_target">
+            <option value="all">الكل</option>
+            <option value="male">ذكور</option>
+            <option value="female">إناث</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>اللغة</label>
+          <select name="language">
+            <option value="arabic">العربية</option>
+            <option value="french">الفرنسية</option>
+            <option value="english">الإنجليزية</option>
+            <option value="spanish">الإسبانية</option>
+            <option value="tamazight">الأمازيغية</option>
+          </select>
+        </div>
+        <div class="field" style="grid-column:1 / -1;">
+          <label>اهتمامات الجمهور المستهدف</label>
+          <select name="interests" multiple style="min-height: 120px;" id="interestsSelect">
+            <option value="">جاري تحميل الاهتمامات...</option>
+          </select>
+          <small style="color: #6b7280; display: block; margin-top: 5px;">اضغط مع Ctrl لتحديد عدة اهتمامات</small>
+        </div>
+        <div class="field" style="grid-column:1 / -1; display:flex; justify-content:flex-end; gap:10px;">
+          <button class="btn secondary" type="button" onclick="closeModal()">إلغاء</button>
+          <button class="btn-primary" type="submit">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = 'login.html';
+    }
+
+    let editingId = null;
+    let dashboardData = null;
+    let platforms = [];
+
+    async function loadPlatforms() {
+      try {
+        const res = await fetch('/api/platforms');
+        platforms = await res.json();
+      } catch (err) {
+        console.error('Failed to load platforms', err);
+      }
+    }
+
+    function getPlatformColor(platformName) {
+      const platform = platforms.find(p => p.name === platformName);
+      return platform ? platform.color_hex : '#425466';
+    }
+
+    function getPlatformEmoji(platformName) {
+      const platform = platforms.find(p => p.name === platformName);
+      return platform ? platform.icon_emoji : '📱';
+    }
+
+    async function loadDashboard() {
+      await loadPlatforms();
+      await loadInterests();
+      const res = await fetch('/api/advertiser/dashboard', { headers: { Authorization: `Bearer ${token}` } });
+      const data = await res.json();
+      dashboardData = data;
+      renderSummary(data.summary);
+      renderAds(data.ads || []);
+      renderCharts(data.charts || {});
+      document.getElementById('adsCount').textContent = (data.ads || []).length;
+      await loadAdsOverview();
+      await loadProductsOverview();
+      await loadBrandsOverview();
+      await loadAnalytics();
+      await loadSubscriptionStatus();
+      await loadVerificationStatus();
+    }
+
+    async function loadInterests() {
+      try {
+        const res = await fetch('/api/interests', { headers: { Authorization: `Bearer ${token}` } });
+        if (res.ok) {
+          const interests = await res.json();
+          const select = document.getElementById('interestsSelect');
+          
+          // Group by category
+          const grouped = interests.reduce((acc, interest) => {
+            const category = interest.category || 'other';
+            if (!acc[category]) acc[category] = [];
+            acc[category].push(interest);
+            return acc;
+          }, {});
+          
+          // Clear placeholder
+          select.innerHTML = '';
+          
+          // Add grouped interests
+          for (const [category, items] of Object.entries(grouped)) {
+            const optgroup = document.createElement('optgroup');
+            optgroup.label = getCategoryLabel(category);
+            
+            items.forEach(interest => {
+              const option = document.createElement('option');
+              option.value = interest.id;
+              option.textContent = interest.name_ar;
+              optgroup.appendChild(option);
+            });
+            
+            select.appendChild(optgroup);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load interests:', err);
+      }
+    }
+
+    function getCategoryLabel(category) {
+      const labels = {
+        'tech': 'التكنولوجيا',
+        'lifestyle': 'نمط الحياة',
+        'fitness': 'الرياضة واللياقة',
+        'business': 'الأعمال',
+        'entertainment': 'الترفيه',
+        'education': 'التعليم',
+        'health': 'الصحة',
+        'automotive': 'السيارات',
+        'hobbies': 'الهوايات'
+      };
+      return labels[category] || category;
+    }
+
+    function renderSummary(summary) {
+      const items = [
+        ['إجمالي الإعلانات', summary.totalAdvertisements],
+        ['إعلانات نشطة', summary.activeAdvertisements],
+        ['أرشيف', summary.archivedAdvertisements],
+        ['المشاهدات', summary.totalViews],
+        ['النقرات', summary.totalClicks],
+        ['المفضلة', summary.totalFavorites],
+        ['المشاركات', summary.totalShares]
+      ];
+      document.getElementById('summaryStats').innerHTML = items.map(([label, value]) => `
+        <div class="stat-card">
+          <div class="label">${label}</div>
+          <div class="value">${value}</div>
+        </div>
+      `).join('');
+    }
+
+    function statusBadge(status) {
+      const map = {
+        active: ['Active', 'status-active'],
+        pending_review: ['Pending Review', 'status-pending'],
+        rejected: ['Rejected', 'status-rejected'],
+        archived: ['Archived', 'status-archived']
+      };
+      const [label, className] = map[status] || ['Unknown', 'status-archived'];
+      return `<span class="status-chip ${className}">${label}</span>`;
+    }
+
+    function renderAds(ads) {
+      const tbody = document.getElementById('adsTableBody');
+      if (!ads.length) {
+        tbody.innerHTML = '<tr><td colspan="11">لا توجد إعلانات حالياً.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = ads.map(ad => {
+        const platformColor = getPlatformColor(ad.platform);
+        const platformEmoji = getPlatformEmoji(ad.platform);
+        const languageLabel = ad.language === 'french' ? 'فرنسية' : ad.language === 'english' ? 'إنجليزية' : ad.language === 'spanish' ? 'إسبانية' : ad.language === 'tamazight' ? 'أمازيغية' : 'عربية';
+        return `
+        <tr>
+          <td>${ad.title}</td>
+          <td>${statusBadge(ad.status)}</td>
+          <td>
+            <span style="display:inline-flex;align-items:center;gap:8px;">
+              <span style="width:12px;height:12px;border-radius:50%;background:${platformColor};display:inline-block;"></span>
+              <span>${platformEmoji} ${ad.platform || '-'}</span>
+            </span>
+          </td>
+          <td>${ad.country || '-'}</td>
+          <td>${ad.gender_target === 'male' ? 'ذكور' : ad.gender_target === 'female' ? 'إناث' : 'الكل'}</td>
+          <td>${languageLabel}</td>
+          <td>${ad.views || 0}</td>
+          <td>${ad.clicks || 0}</td>
+          <td>${ad.favorites || 0}</td>
+          <td>${ad.shares || 0}</td>
+          <td class="actions">
+            <button class="btn secondary" onclick="editAd(${ad.id})">تعديل</button>
+            <button class="btn primary" onclick="archiveAd(${ad.id})">أرشفة</button>
+            <button class="btn delete" onclick="deleteAd(${ad.id})">حذف</button>
+            <button class="btn secondary" onclick="duplicateAd(${ad.id})">نسخ</button>
+            <a class="btn secondary" href="ad-versions.html?adId=${ad.id}">السجل</a>
+          </td>
+        </tr>
+      `}).join('');
+    }
+
+    function renderCharts(charts) {
+      const createBars = (values, containerId) => {
+        const container = document.getElementById(containerId);
+        const max = Math.max(...values, 1);
+        container.innerHTML = values.map(value => `<span style="height:${(value / max) * 100}%"></span>`).join('');
+      };
+      createBars(charts.dailyViews || [], 'dailyViewsChart');
+      createBars(charts.monthlyViews || [], 'monthlyViewsChart');
+      createBars(charts.clicks || [], 'clicksChart');
+      createBars(charts.favorites || [], 'favoritesChart');
+      createBars(charts.shares || [], 'sharesChart');
+    }
+
+    function openCreateModal() {
+      editingId = null;
+      document.getElementById('modalTitle').textContent = 'إضافة إعلان';
+      document.getElementById('adForm').reset();
+      document.getElementById('modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('modal').style.display = 'none';
+    }
+
+    function updatePlatformColor() {
+      const select = document.getElementById('platformSelect');
+      const platform = platforms.find(p => p.name === select.value);
+      if (platform) {
+        select.style.borderColor = platform.color_hex;
+      } else {
+        select.style.borderColor = '#dbe4ee';
+      }
+    }
+
+    async function editAd(id) {
+      const ad = (dashboardData.ads || []).find(item => item.id === id);
+      if (!ad) return;
+      editingId = id;
+      document.getElementById('modalTitle').textContent = 'تعديل إعلان';
+      const form = document.getElementById('adForm');
+      form.title.value = ad.title || '';
+      form.description.value = ad.description || '';
+      form.city.value = ad.city || '';
+      form.country.value = ad.country || '';
+      form.category.value = ad.category || '';
+      form.platform.value = ad.platform || '';
+      form.status.value = ad.status || 'pending_review';
+      form.gender_target.value = ad.gender_target || 'all';
+      form.language.value = ad.language || 'arabic';
+      updatePlatformColor();
+      document.getElementById('modal').style.display = 'flex';
+    }
+
+    document.getElementById('adForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const payload = Object.fromEntries(formData.entries());
+      const headers = { Authorization: `Bearer ${token}` };
+      const url = editingId ? `/api/advertiser/ads/${editingId}` : '/api/advertiser/ads';
+      const method = editingId ? 'PUT' : 'POST';
+      const res = await fetch(url, { method, headers, body: formData });
+      if (res.ok) {
+        closeModal();
+        loadDashboard();
+      }
+    });
+
+    document.getElementById('platformSelect')?.addEventListener('change', updatePlatformColor);
+
+    async function archiveAd(id) {
+      const res = await fetch(`/api/advertiser/ads/${id}/archive`, { method: 'PATCH', headers: { Authorization: `Bearer ${token}` } });
+      if (res.ok) loadDashboard();
+    }
+
+    async function deleteAd(id) {
+      const res = await fetch(`/api/advertiser/ads/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+      if (res.ok) loadDashboard();
+    }
+
+    async function duplicateAd(id) {
+      const res = await fetch(`/api/advertiser/ads/${id}/duplicate`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+      if (res.ok) loadDashboard();
+    }
+
+    async function loadAdsOverview() {
+      try {
+        const res = await fetch('/api/advertiser/dashboard', { headers: { Authorization: `Bearer ${token}` } });
+        const data = await res.json();
+        const summary = data.summary || {};
+        const items = [
+          ['إجمالي الإعلانات', summary.totalAdvertisements || 0],
+          ['إعلانات نشطة', summary.activeAdvertisements || 0],
+          ['إعلانات معلقة', summary.pendingAdvertisements || 0],
+          ['إعلانات مؤرشفة', summary.archivedAdvertisements || 0]
+        ];
+        document.getElementById('adsOverviewStats').innerHTML = items.map(([label, value]) => `
+          <div class="stat-card">
+            <div class="label">${label}</div>
+            <div class="value">${value}</div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('Failed to load ads overview', err);
+      }
+    }
+
+    async function loadProductsOverview() {
+      try {
+        const res = await fetch('/api/advertiser/products', { headers: { Authorization: `Bearer ${token}` } });
+        const data = await res.json();
+        const items = [
+          ['إجمالي المنتجات', data.total || 0],
+          ['الأكثر مشاهدة', data.mostViewed ? data.mostViewed.name : 'N/A'],
+          ['الأكثر تفضيلاً', data.mostFavorited ? data.mostFavorited.name : 'N/A']
+        ];
+        document.getElementById('productsOverviewStats').innerHTML = items.map(([label, value]) => `
+          <div class="stat-card">
+            <div class="label">${label}</div>
+            <div class="value">${value}</div>
+          </div>
+        `).join('');
+        
+        const topProducts = data.topProducts || [];
+        document.getElementById('topProductsBody').innerHTML = topProducts.map(p => `
+          <tr>
+            <td>${p.name || 'Product'}</td>
+            <td>${p.price || 0} ${p.currency || ''}</td>
+            <td>${p.views || 0}</td>
+            <td>${p.favorites || 0}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error('Failed to load products overview', err);
+      }
+    }
+
+    async function loadBrandsOverview() {
+      try {
+        const res = await fetch('/api/advertiser/brands', { headers: { Authorization: `Bearer ${token}` } });
+        const data = await res.json();
+        const items = [
+          ['إجمالي العلامات التجارية', data.total || 0],
+          ['أفضل علامة تجارية', data.topBrand ? data.topBrand.name : 'N/A']
+        ];
+        document.getElementById('brandsOverviewStats').innerHTML = items.map(([label, value]) => `
+          <div class="stat-card">
+            <div class="label">${label}</div>
+            <div class="value">${value}</div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('Failed to load brands overview', err);
+      }
+    }
+
+    async function loadAnalytics() {
+      try {
+        const res = await fetch('/api/advertiser/analytics', { headers: { Authorization: `Bearer ${token}` } });
+        const data = await res.json();
+        const createBars = (values, containerId) => {
+          const container = document.getElementById(containerId);
+          const max = Math.max(...values, 1);
+          container.innerHTML = values.map(value => `<span style="height:${(value / max) * 100}%"></span>`).join('');
+        };
+        createBars(data.views || [], 'viewsChart');
+        createBars(data.clicks || [], 'clicksChart');
+        createBars(data.favorites || [], 'favoritesChart');
+        createBars(data.monthlyGrowth || [], 'monthlyGrowthChart');
+      } catch (err) {
+        console.error('Failed to load analytics', err);
+      }
+    }
+
+    async function loadSubscriptionStatus() {
+      try {
+        const res = await fetch('/api/advertiser/subscription', { headers: { Authorization: `Bearer ${token}` } });
+        const data = await res.json();
+        const items = [
+          ['الخطة الحالية', data.planName || 'Free'],
+          ['تاريخ الانتهاء', data.expirationDate ? new Date(data.expirationDate).toLocaleDateString('ar-EG') : 'N/A'],
+          ['الإعلانات المتبقية', data.remainingAds || 0],
+          ['الحالة', data.active ? 'نشط' : 'منتهي']
+        ];
+        document.getElementById('subscriptionStats').innerHTML = items.map(([label, value]) => `
+          <div class="stat-card">
+            <div class="label">${label}</div>
+            <div class="value">${value}</div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('Failed to load subscription status', err);
+      }
+    }
+
+    async function loadVerificationStatus() {
+      try {
+        const res = await fetch('/api/advertiser/verification', { headers: { Authorization: `Bearer ${token}` } });
+        const data = await res.json();
+        const items = [
+          ['التحقق', data.verified ? '✓ موثق' : 'غير موثق'],
+          ['حالة الطلب', data.requestStatus || 'لا يوجد طلب'],
+          ['الوثائق المرفوعة', data.documentsCount || 0]
+        ];
+        document.getElementById('verificationStats').innerHTML = items.map(([label, value]) => `
+          <div class="stat-card">
+            <div class="label">${label}</div>
+            <div class="value">${value}</div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('Failed to load verification status', err);
+      }
+    }
+
+    async function loadVerificationCenter() {
+      try {
+        const res = await fetch('/api/my-verification-status', { headers: { Authorization: `Bearer ${token}` } });
+        const data = await res.json();
+        const container = document.getElementById('verificationContent');
+        
+        if (data.verified) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 40px; background: #e8f5e9; border-radius: 12px;">
+              <div style="font-size: 48px; margin-bottom: 20px;">✓</div>
+              <h3 style="color: #2e7d32; margin-bottom: 10px;">حسابك موثق</h3>
+              <p style="color: #666;">لديك علامة التحقق الموثقة على جميع إعلاناتك وملفك الشرعي.</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (data.requestStatus === 'pending') {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 40px; background: #fff3e0; border-radius: 12px;">
+              <div style="font-size: 48px; margin-bottom: 20px;">⏳</div>
+              <h3 style="color: #f57c00; margin-bottom: 10px;">طلب التحقق قيد المراجعة</h3>
+              <p style="color: #666;">سيتم مراجعة طلبك خلال 2-3 أيام عمل.</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (data.requestStatus === 'rejected') {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 40px; background: #ffebee; border-radius: 12px; margin-bottom: 20px;">
+              <div style="font-size: 48px; margin-bottom: 20px;">✗</div>
+              <h3 style="color: #c62828; margin-bottom: 10px;">تم رفض طلب التحقق</h3>
+              <p style="color: #666;">${data.rejectionReason || 'الرجاء التأكد من صحة الوثائق المرفقة.'}</p>
+            </div>
+          `;
+        }
+
+        container.innerHTML += `
+          <form id="verificationForm" style="max-width: 600px; margin: 0 auto;">
+            <div class="form-grid">
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>السجل التجاري *</label>
+                <input type="file" name="commercial_register" accept=".pdf,.jpg,.jpeg,.png" required>
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>شهادة الضريبة *</label>
+                <input type="file" name="tax_certificate" accept=".pdf,.jpg,.jpeg,.png" required>
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>شعار الشركة</label>
+                <input type="file" name="company_logo" accept=".jpg,.jpeg,.png">
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>اسم الشركة</label>
+                <input type="text" name="company_name" value="${data.companyName || ''}" required>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 20px;">إرسال طلب التحقق</button>
+          </form>
+        `;
+
+        document.getElementById('verificationForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const formData = new FormData(e.target);
+          
+          try {
+            const res = await fetch('/api/verification-request', {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${token}` },
+              body: formData
+            });
+            
+            if (res.ok) {
+              alert('تم إرسال طلب التحقق بنجاح!');
+              loadVerificationCenter();
+              loadVerificationStatus();
+            } else {
+              const error = await res.json();
+              alert('خطأ: ' + (error.message || 'فشل إرسال الطلب'));
+            }
+          } catch (err) {
+            console.error('Failed to submit verification request:', err);
+            alert('حدث خطأ أثناء إرسال الطلب');
+          }
+        });
+      } catch (err) {
+        console.error('Failed to load verification center:', err);
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
+</body>
+</html>

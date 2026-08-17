@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="./styles/colors.css" />
+<link rel="stylesheet" href="./styles/dark-mode.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Verification Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background-color: #f5f5f5; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 { color: #333; margin-bottom: 30px; }
+        
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .stat-card { background:var(--bg-card,var(--surface,#fff)); padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .stat-card h3 { color: #666; font-size: 14px; margin-bottom: 10px; }
+        .stat-card .value { font-size: 32px; font-weight: bold; color: #333; }
+        .stat-card.pending .value { color: #ff9800; }
+        .stat-card.approved .value { color: #4caf50; }
+        .stat-card.rejected .value { color: #f44336; }
+        .stat-card.documents_requested .value { color: #2196F3; }
+        
+        .filters { background:var(--bg-card,var(--surface,#fff)); padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .filters label { font-weight: bold; color: #333; }
+        .filters select, .filters button { padding: 10px; border:1px solid var(--border-color); border-radius: 4px; }
+        .filters button { background: #2196F3; color: white; border: none; cursor: pointer; }
+        .filters button:hover { background: #1976D2; }
+        
+        .requests-list { background:var(--bg-card,var(--surface,#fff)); border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow: hidden; }
+        .request-item { padding: 20px; border-bottom: 1px solid #eee; }
+        .request-item:last-child { border-bottom: none; }
+        
+        .request-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+        .request-info h3 { color: #333; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+        .request-info p { color: #666; font-size: 14px; }
+        
+        .status-badge { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; text-transform: uppercase; }
+        .status-pending { background: #fff3e0; color: #ff9800; }
+        .status-approved { background: #e8f5e9; color: #4caf50; }
+        .status-rejected { background: #ffebee; color: #f44336; }
+        .status-documents_requested { background: #e3f2fd; color: #2196F3; }
+        
+        .level-badge { padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+        .level-basic { background: #e0e0e0; color: #333; }
+        .level-business { background: #fff9c4; color: #f57f17; }
+        .level-premium { background: #fce4ec; color: #c2185b; }
+        
+        .verified-badge { display: inline-flex; align-items: center; gap: 4px; background: #4caf50; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+        .brand-badge { display: inline-flex; align-items: center; gap: 4px; background: #9c27b0; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+        
+        .request-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin-bottom: 15px; padding: 15px; background: #f9f9f9; border-radius: 4px; }
+        .detail-item { font-size: 14px; }
+        .detail-item strong { color: #333; display: block; margin-bottom: 3px; }
+        .detail-item span { color: #666; }
+        
+        .documents { margin-bottom: 15px; }
+        .documents h4 { font-size: 14px; color: #333; margin-bottom: 10px; }
+        .document-list { display: flex; flex-wrap: wrap; gap: 10px; }
+        .document-item { background: #e3f2fd; color: #1976D2; padding: 6px 12px; border-radius: 4px; font-size: 12px; text-decoration: none; }
+        .document-item:hover { background: #bbdefb; }
+        
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: bold; }
+        .btn-approve { background: #4caf50; color: white; }
+        .btn-approve:hover { background: #45a049; }
+        .btn-reject { background: #f44336; color: white; }
+        .btn-reject:hover { background: #da190b; }
+        .btn-request-docs { background: #ff9800; color: white; }
+        .btn-request-docs:hover { background: #f57c00; }
+        .btn-view { background: #2196F3; color: white; }
+        .btn-view:hover { background: #1976D2; }
+        .btn-brand { background: #9c27b0; color: white; }
+        .btn-brand:hover { background: #7b1fa2; }
+        .btn-secondary { background: #757575; color: white; }
+        .btn-secondary:hover { background: #616161; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .modal-content { position: relative; background:var(--bg-card,var(--surface,#fff)); margin: 50px auto; padding: 30px; border-radius: 8px; max-width: 600px; max-height: 80vh; overflow-y: auto; }
+        .modal-header { margin-bottom: 20px; }
+        .modal-header h2 { color: #333; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #333; font-weight: bold; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border:1px solid var(--border-color); border-radius: 4px; }
+        .form-group textarea { min-height: 100px; }
+        
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+        
+        .pagination { display: flex; justify-content: center; gap: 5px; margin-top: 20px; }
+        .pagination button { padding: 8px 12px; border:1px solid var(--border-color); background:var(--bg-card,var(--surface,#fff)); cursor: pointer; border-radius: 4px; }
+        .pagination button.active { background: #2196F3; color: white; border-color: #2196F3; }
+        .pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .tabs { display: flex; gap: 5px; margin-bottom: 20px; border-bottom: 2px solid #e0e0e0; }
+        .tab { padding: 10px 20px; cursor: pointer; border-bottom: 3px solid transparent; font-weight: bold; color: #666; }
+        .tab.active { color: #2196F3; border-bottom-color: #2196F3; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+    <div class="container">
+        <h1>Admin Verification Dashboard</h1>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('requests')">Verification Requests</div>
+            <div class="tab" onclick="switchTab('verified')">Verified Advertisers</div>
+        </div>
+        
+        <!-- Tab 1: Verification Requests -->
+        <div class="tab-content active" id="tab-requests">
+            <div class="stats">
+                <div class="stat-card pending">
+                    <h3>Pending Review</h3>
+                    <div class="value" id="pendingCount">0</div>
+                </div>
+                <div class="stat-card approved">
+                    <h3>Approved</h3>
+                    <div class="value" id="approvedCount">0</div>
+                </div>
+                <div class="stat-card rejected">
+                    <h3>Rejected</h3>
+                    <div class="value" id="rejectedCount">0</div>
+                </div>
+                <div class="stat-card documents_requested">
+                    <h3>Docs Requested</h3>
+                    <div class="value" id="docsRequestedCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Requests</h3>
+                    <div class="value" id="totalCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Verified Advertisers</h3>
+                    <div class="value" id="verifiedAdvertisersCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Verified Brands</h3>
+                    <div class="value" id="verifiedBrandsCount">0</div>
+                </div>
+            </div>
+            
+            <div class="filters">
+                <label>Status:</label>
+                <select id="statusFilter">
+                    <option value="all">All</option>
+                    <option value="pending">Pending</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="documents_requested">Documents Requested</option>
+                </select>
+                <label>Level:</label>
+                <select id="levelFilter">
+                    <option value="all">All Levels</option>
+                    <option value="basic">Basic</option>
+                    <option value="business">Business</option>
+                    <option value="premium">Premium</option>
+                </select>
+                <button onclick="loadRequests(1)">Apply Filter</button>
+            </div>
+            
+            <div class="requests-list" id="requestsList"></div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+        
+        <!-- Tab 2: Verified Advertisers -->
+        <div class="tab-content" id="tab-verified">
+            <div class="filters">
+                <label>Level:</label>
+                <select id="verifiedLevelFilter">
+                    <option value="all">All Levels</option>
+                    <option value="basic">Basic</option>
+                    <option value="business">Business</option>
+                    <option value="premium">Premium</option>
+                </select>
+                <label>Brand Only:</label>
+                <select id="brandOnlyFilter">
+                    <option value="false">All</option>
+                    <option value="true">Verified Brands Only</option>
+                </select>
+                <button onclick="loadVerifiedAdvertisers()">Apply Filter</button>
+            </div>
+            <div class="requests-list" id="verifiedList"></div>
+        </div>
+    </div>
+    
+    <!-- Approve Modal -->
+    <div class="modal" id="approveModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Approve Verification Request</h2>
+            </div>
+            <div class="form-group">
+                <label for="approveLevel">Verification Level:</label>
+                <select id="approveLevel">
+                    <option value="basic">Basic Verification</option>
+                    <option value="business">Business Verification</option>
+                    <option value="premium">Premium Verification</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="approveNotes">Admin Notes:</label>
+                <textarea id="approveNotes" placeholder="Enter approval notes (optional)..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('approveModal')">Cancel</button>
+                <button class="btn btn-approve" onclick="submitApproval()">Approve</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Reject Modal -->
+    <div class="modal" id="rejectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Reject Verification Request</h2>
+            </div>
+            <div class="form-group">
+                <label for="rejectReason">Rejection Reason (Required):</label>
+                <textarea id="rejectReason" placeholder="Enter the reason for rejection..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="rejectNotes">Additional Admin Notes:</label>
+                <textarea id="rejectNotes" placeholder="Enter additional notes (optional)..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('rejectModal')">Cancel</button>
+                <button class="btn btn-reject" onclick="submitRejection()">Reject</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Request Documents Modal -->
+    <div class="modal" id="requestDocsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Request Additional Documents</h2>
+            </div>
+            <div class="form-group">
+                <label for="requestedDocs">Requested Documents Description:</label>
+                <textarea id="requestedDocs" placeholder="Describe the additional documents needed (e.g., 'Please provide a valid national ID and passport copy')..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="requestDocsNotes">Admin Notes:</label>
+                <textarea id="requestDocsNotes" placeholder="Enter notes (optional)..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('requestDocsModal')">Cancel</button>
+                <button class="btn btn-request-docs" onclick="submitDocumentRequest()">Send Request</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentRequestId = null;
+        let currentPage = 1;
+        let totalPages = 1;
+        const API_BASE = '';
+        
+        // Helper function to get auth token
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            return {
+                'Content-Type': 'application/json',
+                ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+            };
+        }
+
+        function kycFilenameFromUrl(url) {
+            if (!url) return '';
+            return String(url).split('?')[0].replace(/\\/g, '/').split('/').pop();
+        }
+
+        async function openKycDocument(filename) {
+            const name = kycFilenameFromUrl(decodeURIComponent(filename || ''));
+            if (!name) return;
+            const response = await fetch(`${API_BASE}/api/verification/documents/${encodeURIComponent(name)}`, {
+                headers: getAuthHeaders()
+            });
+            if (!response.ok) {
+                alert('Unable to open verification document');
+                return;
+            }
+            const blob = await response.blob();
+            const objectUrl = URL.createObjectURL(blob);
+            window.open(objectUrl, '_blank');
+        }
+
+        document.addEventListener('click', (event) => {
+            const link = event.target.closest('[data-kyc-file]');
+            if (!link) return;
+            event.preventDefault();
+            openKycDocument(link.getAttribute('data-kyc-file'));
+        });
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            
+            if (tabName === 'verified') {
+                loadVerifiedAdvertisers();
+            }
+        }
+        
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/api/verification/stats`, { headers: getAuthHeaders() });
+                if (!response.ok) throw new Error('Failed to load stats');
+                const stats = await response.json();
+                
+                document.getElementById('pendingCount').textContent = stats.pending || 0;
+                document.getElementById('approvedCount').textContent = stats.approved || 0;
+                document.getElementById('rejectedCount').textContent = stats.rejected || 0;
+                document.getElementById('docsRequestedCount').textContent = stats.documents_requested || 0;
+                document.getElementById('totalCount').textContent = stats.total || 0;
+                document.getElementById('verifiedAdvertisersCount').textContent = stats.verifiedAdvertisers || 0;
+                document.getElementById('verifiedBrandsCount').textContent = stats.verifiedBrands || 0;
+            } catch (err) {
+                console.error('Error loading stats:', err);
+            }
+        }
+        
+        // Load verification requests
+        async function loadRequests(page = 1) {
+            currentPage = page;
+            const status = document.getElementById('statusFilter').value;
+            const level = document.getElementById('levelFilter').value;
+            
+            try {
+                const params = new URLSearchParams({ page, limit: 10 });
+                if (status !== 'all') params.set('status', status);
+                if (level !== 'all') params.set('level', level);
+                
+                const response = await fetch(`${API_BASE}/api/admin/verifications?${params}`, { headers: getAuthHeaders() });
+                if (!response.ok) throw new Error('Failed to load requests');
+                const data = await response.json();
+                
+                const requestsList = document.getElementById('requestsList');
+                requestsList.innerHTML = '';
+                
+                if (!data.requests || data.requests.length === 0) {
+                    requestsList.innerHTML = '<div style="padding: 20px; text-align: center; color: #666;">No verification requests found</div>';
+                    document.getElementById('pagination').innerHTML = '';
+                    return;
+                }
+                
+                totalPages = data.totalPages || 1;
+                
+                data.requests.forEach(request => {
+                    const requestDiv = document.createElement('div');
+                    requestDiv.className = 'request-item';
+                    
+                    const statusClass = `status-${request.status}`;
+                    const levelClass = `level-${request.verification_level || 'basic'}`;
+                    const verifiedBadge = request.advertiser_verified ? '<span class="verified-badge">✓ Verified</span>' : '';
+                    
+                    // Parse documents
+                    let documents = [];
+                    try {
+                        documents = typeof request.documents === 'string' ? JSON.parse(request.documents) : (request.documents || []);
+                    } catch(e) { documents = []; }
+                    
+                    const docEntries = Object.entries(documents);
+                    const documentsHtml = docEntries.length > 0 
+                        ? docEntries.map(([type, url]) => `<a href="#" class="document-item" data-kyc-file="${encodeURIComponent(kycFilenameFromUrl(url))}">${type.replace(/_/g, ' ')}</a>`).join('')
+                        : (request.document_url ? `<a href="#" class="document-item" data-kyc-file="${encodeURIComponent(kycFilenameFromUrl(request.document_url))}">Document</a>` : 'No documents');
+                    
+                    const actionsHtml = request.status === 'pending' || request.status === 'documents_requested' ? `
+                        <button class="btn btn-approve" onclick="openApproveModal(${request.id})">Approve</button>
+                        <button class="btn btn-reject" onclick="openRejectModal(${request.id})">Reject</button>
+                        <button class="btn btn-request-docs" onclick="openRequestDocsModal(${request.id})">Request Documents</button>
+                    ` : `
+                        <button class="btn btn-view" onclick="viewDetails(${request.id})">View Details</button>
+                    `;
+                    
+                    requestDiv.innerHTML = `
+                        <div class="request-header">
+                            <div class="request-info">
+                                <h3>${request.company_name || 'N/A'} ${verifiedBadge}</h3>
+                                <p>Advertiser: ${request.advertiser_name || 'N/A'} | Submitted: ${new Date(request.created_at).toLocaleDateString()}</p>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 5px; align-items: flex-end;">
+                                <span class="status-badge ${statusClass}">${request.status}</span>
+                                <span class="level-badge ${levelClass}">${request.verification_level || 'basic'}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="request-details">
+                            <div class="detail-item">
+                                <strong>Commercial Register</strong>
+                                <span>${request.commercial_register || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Tax Number</strong>
+                                <span>${request.tax_number || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>National ID</strong>
+                                <span>${request.national_id || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Passport Number</strong>
+                                <span>${request.passport_number || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Company Certificate</strong>
+                                <span>${request.company_certificate || 'N/A'}</span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Reviewed At</strong>
+                                <span>${request.reviewed_at ? new Date(request.reviewed_at).toLocaleDateString() : 'Not reviewed'}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="documents">
+                            <h4>Documents (${docEntries.length})</h4>
+                            <div class="document-list">${documentsHtml}</div>
+                        </div>
+                        
+                        ${request.admin_notes ? `<div style="margin-bottom: 15px; padding: 10px; background: #f5f5f5; border-radius: 4px;"><strong>Admin Notes:</strong> ${request.admin_notes}</div>` : ''}
+                        ${request.rejection_reason ? `<div style="margin-bottom: 15px; padding: 10px; background: #ffebee; border-radius: 4px;"><strong>Rejection Reason:</strong> ${request.rejection_reason}</div>` : ''}
+                        ${request.requested_documents ? `<div style="margin-bottom: 15px; padding: 10px; background: #e3f2fd; border-radius: 4px;"><strong>Requested Documents:</strong> ${request.requested_documents}</div>` : ''}
+                        
+                        <div class="actions">
+                            ${actionsHtml}
+                        </div>
+                    `;
+                    
+                    requestsList.appendChild(requestDiv);
+                });
+                
+                renderPagination();
+            } catch (err) {
+                console.error('Error loading requests:', err);
+                document.getElementById('requestsList').innerHTML = '<div style="padding: 20px; text-align: center; color: #f44336;">Error loading requests. Make sure you are logged in as admin.</div>';
+            }
+        }
+        
+        function renderPagination() {
+            const paginationDiv = document.getElementById('pagination');
+            paginationDiv.innerHTML = '';
+            
+            if (totalPages <= 1) return;
+            
+            const prevBtn = document.createElement('button');
+            prevBtn.textContent = '← Previous';
+            prevBtn.disabled = currentPage <= 1;
+            prevBtn.onclick = () => loadRequests(currentPage - 1);
+            paginationDiv.appendChild(prevBtn);
+            
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement('button');
+                btn.textContent = i;
+                btn.className = i === currentPage ? 'active' : '';
+                btn.onclick = () => loadRequests(i);
+                paginationDiv.appendChild(btn);
+            }
+            
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = 'Next →';
+            nextBtn.disabled = currentPage >= totalPages;
+            nextBtn.onclick = () => loadRequests(currentPage + 1);
+            paginationDiv.appendChild(nextBtn);
+        }
+        
+        // Load verified advertisers
+        async function loadVerifiedAdvertisers() {
+            const level = document.getElementById('verifiedLevelFilter').value;
+            const brandOnly = document.getElementById('brandOnlyFilter').value;
+            
+            try {
+                const params = new URLSearchParams();
+                if (level !== 'all') params.set('level', level);
+                if (brandOnly === 'true') params.set('brand', 'true');
+                
+                const response = await fetch(`${API_BASE}/api/advertisers/verified?${params}`);
+                if (!response.ok) throw new Error('Failed to load verified advertisers');
+                const advertisers = await response.json();
+                
+                const verifiedList = document.getElementById('verifiedList');
+                verifiedList.innerHTML = '';
+                
+                if (advertisers.length === 0) {
+                    verifiedList.innerHTML = '<div style="padding: 20px; text-align: center; color: #666;">No verified advertisers found</div>';
+                    return;
+                }
+                
+                advertisers.forEach(adv => {
+                    const div = document.createElement('div');
+                    div.className = 'request-item';
+                    const levelClass = `level-${adv.verification_level || 'basic'}`;
+                    const brandBadge = adv.verified_brand ? '<span class="brand-badge">★ Verified Brand</span>' : '';
+                    
+                    div.innerHTML = `
+                        <div class="request-header">
+                            <div class="request-info">
+                                <h3>${adv.company_name} <span class="verified-badge">✓ Verified</span> ${brandBadge}</h3>
+                                <p>Verified on: ${adv.verification_date ? new Date(adv.verification_date).toLocaleDateString() : 'N/A'}</p>
+                            </div>
+                            <span class="level-badge ${levelClass}">${adv.verification_level || 'basic'}</span>
+                        </div>
+                    `;
+                    verifiedList.appendChild(div);
+                });
+            } catch (err) {
+                console.error('Error loading verified advertisers:', err);
+                document.getElementById('verifiedList').innerHTML = '<div style="padding: 20px; text-align: center; color: #f44336;">Error loading verified advertisers.</div>';
+            }
+        }
+        
+        // Modal functions
+        function openApproveModal(requestId) {
+            currentRequestId = requestId;
+            document.getElementById('approveModal').style.display = 'block';
+        }
+        
+        function openRejectModal(requestId) {
+            currentRequestId = requestId;
+            document.getElementById('rejectModal').style.display = 'block';
+        }
+        
+        function openRequestDocsModal(requestId) {
+            currentRequestId = requestId;
+            document.getElementById('requestDocsModal').style.display = 'block';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            currentRequestId = null;
+        }
+        
+        async function submitApproval() {
+            const level = document.getElementById('approveLevel').value;
+            const notes = document.getElementById('approveNotes').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/verification/approve`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ requestId: currentRequestId, verificationLevel: level, adminNotes: notes })
+                });
+                
+                if (response.ok) {
+                    closeModal('approveModal');
+                    loadStats();
+                    loadRequests(currentPage);
+                    alert('Request approved successfully!');
+                } else {
+                    const err = await response.json();
+                    alert('Error: ' + (err.message || err.error || 'Failed to approve'));
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+        
+        async function submitRejection() {
+            const reason = document.getElementById('rejectReason').value;
+            const notes = document.getElementById('rejectNotes').value;
+            
+            if (!reason.trim()) {
+                alert('Rejection reason is required');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/verification/reject`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ requestId: currentRequestId, rejectionReason: reason, adminNotes: notes })
+                });
+                
+                if (response.ok) {
+                    closeModal('rejectModal');
+                    loadStats();
+                    loadRequests(currentPage);
+                    alert('Request rejected successfully!');
+                } else {
+                    const err = await response.json();
+                    alert('Error: ' + (err.message || err.error || 'Failed to reject'));
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+        
+        async function submitDocumentRequest() {
+            const docs = document.getElementById('requestedDocs').value;
+            const notes = document.getElementById('requestDocsNotes').value;
+            
+            if (!docs.trim()) {
+                alert('Requested documents description is required');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/admin/verification/request-documents`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ requestId: currentRequestId, requestedDocuments: docs, adminNotes: notes })
+                });
+                
+                if (response.ok) {
+                    closeModal('requestDocsModal');
+                    loadStats();
+                    loadRequests(currentPage);
+                    alert('Document request sent successfully!');
+                } else {
+                    const err = await response.json();
+                    alert('Error: ' + (err.message || err.error || 'Failed to send request'));
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+        
+        function viewDetails(requestId) {
+            window.open(`${API_BASE}/api/verification/${requestId}`, '_blank');
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+        
+        // Load data on page load
+        loadStats();
+        loadRequests(1);
+    </script>
+</body>
+</html>

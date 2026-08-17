@@ -1,0 +1,14 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "TEAMID.com.adnazo.app",
+        "paths": [ "/ad/*", "/store/*", "/privacy", "/terms" ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": [ "TEAMID.com.adnazo.app" ]
+  }
+}

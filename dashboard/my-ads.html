@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<link rel="stylesheet" href="../styles/colors.css" />
+<link rel="stylesheet" href="../styles/dark-mode.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إعلاناتي — Adnazo</title>
+  <link rel="stylesheet" href="../styles/colors.css" />
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    .myads-shell { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .myads-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+    .myads-header h1 { font-size: 26px; font-weight: 700; color: var(--text); }
+    .myads-header p { color: var(--text-secondary); font-size: 14px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; cursor: pointer; transition: var(--transition); }
+    .summary-card:hover { box-shadow: var(--shadow-md); border-color: var(--primary); }
+    .summary-card.active { border-color: var(--primary); background: var(--primary-light); }
+    .summary-card .num { font-size: 24px; font-weight: 700; color: var(--text); }
+    .summary-card .lbl { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .view-toggle { display: flex; gap: 6px; background: var(--surface-2); padding: 4px; border-radius: 10px; }
+    .view-toggle button { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); transition: var(--transition); }
+    .view-toggle button.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+    .ads-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+    .ad-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: var(--transition); }
+    .ad-item:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .ad-item .thumb { height: 140px; background: linear-gradient(135deg, var(--primary-light), var(--secondary-light)); display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 28px; }
+    .ad-item .body { padding: 14px; }
+    .ad-item .title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .ad-item .meta { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+    .ad-item .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .chip-draft, .chip-archived, .chip-expired { background: var(--surface-2); color: var(--text-secondary); }
+    .chip-pending { background: var(--warning-light); color: #b45309; }
+    .chip-approved, .chip-active { background: var(--success-light); color: var(--success); }
+    .chip-rejected { background: var(--danger-light); color: var(--danger); }
+    .chip-paused { background: var(--secondary-light); color: #0e7490; }
+    .rejection-panel { background: var(--danger-light); border: 1px solid var(--danger); border-radius: 10px; padding: 10px; margin-top: 8px; font-size: 12px; color: var(--danger); }
+    .rejection-panel .btn { margin-top: 6px; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #c93a3f; }
+    .empty { text-align: center; padding: 50px; color: var(--text-muted); }
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: right; padding: 12px; font-size: 12px; color: var(--text-secondary); border-bottom: 1px solid var(--border); background: var(--surface-2); }
+    td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+    tr:hover td { background: var(--surface-2); }
+    .toast-msg { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--surface); padding: 12px 20px; border-radius: 10px; font-size: 14px; box-shadow: var(--shadow-lg); z-index: 3000; opacity: 0; transition: opacity .3s; pointer-events: none; }
+    .toast-msg.show { opacity: 1; }
+  </style>
+</head>
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <div class="myads-shell">
+    <div class="myads-header">
+      <div>
+        <h1>إعلاناتي</h1>
+        <p>إدارة جميع إعلاناتك: إنشاء، تعديل، تكرار، إيقاف، تفعيل، أرشفة وحذف.</p>
+      </div>
+      <div class="btn-row">
+        <a href="../index.html" class="btn btn-secondary btn-sm">الرئيسية</a>
+        <a href="../add-ad.html" class="btn btn-primary btn-sm">+ إعلان جديد</a>
+      </div>
+    </div>
+
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <div class="toolbar">
+      <div class="view-toggle">
+        <button class="active" data-view="grid" onclick="setView('grid')">شبكة</button>
+        <button data-view="table" onclick="setView('table')">جدول</button>
+      </div>
+      <div class="btn-row">
+        <a href="../marketplace-hub.html" class="btn btn-ghost btn-sm">مركز السوق</a>
+      </div>
+    </div>
+
+    <div id="adsGridView" class="ads-cards"></div>
+    <div id="adsTableView" class="table-wrap" style="display:none;">
+      <table>
+        <thead>
+          <tr><th>العنوان</th><th>الحالة</th><th>المنصة</th><th>المشاهدات</th><th>النقرات</th><th>الإجراءات</th></tr>
+        </thead>
+        <tbody id="adsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <script>
+    const TOKEN_KEY = 'ads_market_token';
+    let currentFilter = 'all';
+    let currentView = 'grid';
+    let allAds = [];
+
+    function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+    function toast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    async function api(path, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      const token = getToken();
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      const res = await fetch(path, { ...opts, headers });
+      if (!res.ok) {
+        let data = {};
+        try { data = await res.json(); } catch (e) {}
+        throw new Error(data.message || data.error || `HTTP ${res.status}`);
+      }
+      return res.json();
+    }
+
+    function statusChip(status) {
+      const labels = { draft: 'مسودة', pending: 'قيد المراجعة', approved: 'موافق', rejected: 'مرفوض', active: 'نشط', paused: 'متوقف', archived: 'مؤرشف', expired: 'منتهي' };
+      const cls = labels[status] ? status : 'archived';
+      return `<span class="chip chip-${cls}">${labels[status] || status}</span>`;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    function adActions(ad) {
+      const btn = (label, fn, cls = 'btn-ghost') => `<button class="btn ${cls} btn-sm" onclick="${fn}">${label}</button>`;
+      let actions = [
+        btn('تعديل', `editAd(${ad.id})`, 'btn-secondary'),
+        btn('تكرار', `duplicateAd(${ad.id})`),
+        btn(ad.status === 'paused' ? 'تفعيل' : 'إيقاف', `togglePause(${ad.id}, '${ad.status}')`),
+        btn('أرشفة', `archiveAd(${ad.id})`),
+        btn('حذف', `deleteAd(${ad.id})`, 'btn-danger')
+      ];
+      // Edit & Resubmit for rejected
+      if (ad.status === 'rejected') {
+        actions.unshift(btn('تعديل وإعادة الإرسال', `editAd(${ad.id})`, 'btn-secondary'));
+      }
+      return actions.join('');
+    }
+
+    function rejectionPanel(ad) {
+      if (ad.status !== 'rejected') return '';
+      return `<div class="rejection-panel">
+        <strong>مرفوض</strong>
+        <p>${escapeHtml(ad.rejection_reason || 'لم يتم تحديد سبب')}</p>
+        <button class="btn btn-secondary btn-sm" onclick="editAd(${ad.id})">تعديل & إعادة الإرسال</button>
+      </div>`;
+    }
+
+    function renderSummary() {
+      const counts = {
+        all: allAds.length,
+        draft: allAds.filter(a => a.status === 'draft').length,
+        pending: allAds.filter(a => a.status === 'pending' || a.moderation_status === 'pending').length,
+        approved: allAds.filter(a => a.status === 'approved' || a.moderation_status === 'approved').length,
+        rejected: allAds.filter(a => a.status === 'rejected').length,
+        active: allAds.filter(a => a.status === 'active').length,
+        paused: allAds.filter(a => a.status === 'paused').length,
+        archived: allAds.filter(a => a.status === 'archived').length
+      };
+      const labels = { all: 'الكل', draft: 'مسودة', pending: 'قيد المراجعة', approved: 'موافق', rejected: 'مرفوض', active: 'نشط', paused: 'متوقف', archived: 'مؤرشف' };
+      document.getElementById('summaryGrid').innerHTML = Object.keys(counts).map(k => `
+        <div class="summary-card ${currentFilter === k ? 'active' : ''}" onclick="filterAds('${k}')">
+          <div class="num">${counts[k]}</div>
+          <div class="lbl">${labels[k]}</div>
+        </div>`).join('');
+    }
+
+    function filterAds(filter) {
+      currentFilter = filter;
+      renderSummary();
+      renderAds();
+    }
+
+    function renderAds() {
+      const filtered = currentFilter === 'all' ? allAds : allAds.filter(a => {
+        if (currentFilter === 'pending') return a.status === 'pending' || a.moderation_status === 'pending';
+        if (currentFilter === 'approved') return a.status === 'approved' || a.moderation_status === 'approved';
+        return a.status === currentFilter;
+      });
+
+      // Grid view
+      const grid = document.getElementById('adsGridView');
+      if (currentView === 'grid') {
+        if (filtered.length === 0) { grid.innerHTML = '<div class="empty">لا توجد إعلانات</div>'; }
+        else {
+          grid.innerHTML = filtered.map(ad => `
+            <div class="ad-item">
+              <div class="thumb">📌</div>
+              <div class="body">
+                <div class="title">${escapeHtml(ad.title || 'إعلان')}</div>
+                <div class="meta">${escapeHtml(ad.platform || ad.category || '')}</div>
+                ${statusChip(ad.status || ad.moderation_status || 'draft')}
+                ${rejectionPanel(ad)}
+                <div class="actions" style="margin-top:10px;">${adActions(ad)}</div>
+              </div>
+            </div>`).join('');
+        }
+      }
+
+      // Table view
+      const tbody = document.getElementById('adsTableBody');
+      if (currentView === 'table') {
+        if (filtered.length === 0) { tbody.innerHTML = '<tr><td colspan="6" class="empty">لا توجد إعلانات</td></tr>'; }
+        else {
+          tbody.innerHTML = filtered.map(ad => `
+            <tr>
+              <td style="font-weight:600;">${escapeHtml(ad.title || 'إعلان')}${rejectionPanel(ad)}</td>
+              <td>${statusChip(ad.status || ad.moderation_status || 'draft')}</td>
+              <td>${escapeHtml(ad.platform || '—')}</td>
+              <td>${ad.views || 0}</td>
+              <td>${ad.clicks || 0}</td>
+              <td><div class="btn-row">${adActions(ad)}</div></td>
+            </tr>`).join('');
+        }
+      }
+    }
+
+    function setView(view) {
+      currentView = view;
+      document.querySelectorAll('.view-toggle button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      document.getElementById('adsGridView').style.display = view === 'grid' ? 'grid' : 'none';
+      document.getElementById('adsTableView').style.display = view === 'table' ? 'block' : 'none';
+      renderAds();
+    }
+
+    async function loadAds() {
+      try {
+        const data = await api('/api/my-ads');
+        allAds = data.ads || [];
+        renderSummary();
+        renderAds();
+      } catch (e) {
+        document.getElementById('adsGridView').innerHTML = `<div class="empty">${e.message}. سجّل الدخول لعرض إعلاناتك.</div>`;
+      }
+    }
+
+    function editAd(id) { window.location.href = `../add-ad.html?id=${id}&edit=1`; }
+    async function duplicateAd(id) {
+      try { await api(`/api/my-ads/${id}/duplicate`, { method: 'POST' }); toast('تم التكرار كمسودة'); loadAds(); }
+      catch (e) { toast(e.message); }
+    }
+    async function togglePause(id, status) {
+      try {
+        const action = status === 'paused' ? 'activate' : 'pause';
+        await api(`/api/my-ads/${id}/${action}`, { method: 'POST' });
+        toast(action === 'pause' ? 'تم الإيقاف' : 'تم التفعيل');
+        loadAds();
+      } catch (e) { toast(e.message); }
+    }
+    async function archiveAd(id) {
+      try { await api(`/api/my-ads/${id}/archive`, { method: 'POST' }); toast('تمت الأرشفة'); loadAds(); }
+      catch (e) { toast(e.message); }
+    }
+    async function deleteAd(id) {
+      if (!confirm('حذف هذا الإعلان نهائياً؟')) return;
+      try { await api(`/api/my-ads/${id}`, { method: 'DELETE' }); toast('تم الحذف'); loadAds(); }
+      catch (e) { toast(e.message); }
+    }
+
+    loadAds();
+  </script>
+</body>
+</html>

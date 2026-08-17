@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adnazo — Beta Readiness Dashboard</title>
+  <style>
+    :root { --primary: #2563EB; --bg: #F8FAFC; --card: #fff; --text: #0F172A; --muted: #64748B; --ok: #16A34A; --warn: #D97706; --bad: #DC2626; }
+    * { box-sizing: border-box; }
+    body { font-family: Inter, system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+    header { background: var(--primary); color: #fff; padding: 20px 24px; }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 6px 0 0; opacity: 0.9; font-size: 14px; }
+    main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: var(--card); border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .card h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .card .val { font-size: 28px; font-weight: 700; color: var(--primary); }
+    section { margin-bottom: 28px; }
+    section h2 { font-size: 18px; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #E2E8F0; font-size: 14px; }
+    th { background: #F1F5F9; font-weight: 600; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge.ok { background: #DCFCE7; color: var(--ok); }
+    .badge.missing { background: #FEE2E2; color: var(--bad); }
+    .badge.warn { background: #FEF3C7; color: var(--warn); }
+    .auth { background: var(--card); padding: 16px; border-radius: 10px; margin-bottom: 20px; }
+    input { padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 6px; width: 280px; }
+    button { padding: 8px 16px; background: var(--primary); color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+    .score { font-size: 36px; font-weight: 800; }
+    .readonly { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Adnazo Beta Readiness</h1>
+    <p>Read-only launch metrics · Admin access required</p>
+  </header>
+  <main>
+    <div class="auth">
+      <label>Admin JWT: </label>
+      <input type="password" id="token" placeholder="Paste admin token">
+      <button onclick="loadAll()">Load Dashboard</button>
+      <span class="readonly"> · Uses relative API paths</span>
+    </div>
+
+    <div class="grid" id="metrics"></div>
+
+    <section>
+      <h2>Provider Health</h2>
+      <table><thead><tr><th>Source</th><th>Status</th><th>Last Sync</th><th>Failures</th></tr></thead><tbody id="providers"></tbody></table>
+    </section>
+
+    <section>
+      <h2>Launch Checklist</h2>
+      <p>Score: <span class="score" id="checklist-score">—</span></p>
+      <table><thead><tr><th>Item</th><th>Category</th><th>Status</th></tr></thead><tbody id="checklist"></tbody></table>
+    </section>
+
+    <section>
+      <h2>Trust & Compliance Audit</h2>
+      <p>Overall: <span class="score" id="trust-score">—</span> <span id="trust-grade"></span></p>
+      <table><thead><tr><th>Category</th><th>Score</th><th>Passed</th></tr></thead><tbody id="trust"></tbody></table>
+    </section>
+  </main>
+  <script>
+    const API = '';
+    function authHeaders() {
+      const t = document.getElementById('token').value.trim();
+      return t ? { Authorization: 'Bearer ' + t } : {};
+    }
+    function badge(status) {
+      const cls = status === 'ready' ? 'ok' : status === 'warning' ? 'warn' : 'missing';
+      return '<span class="badge ' + cls + '">' + status + '</span>';
+    }
+    async function loadAll() {
+      try {
+        const [beta, checklist, trust] = await Promise.all([
+          fetch(API + '/api/admin/beta-readiness', { headers: authHeaders() }).then(r => r.json()),
+          fetch(API + '/api/admin/launch-checklist', { headers: authHeaders() }).then(r => r.json()),
+          fetch(API + '/api/admin/trust-audit', { headers: authHeaders() }).then(r => r.json())
+        ]);
+        if (!beta.success) throw new Error(beta.error || 'Beta readiness failed');
+        const m = [
+          ['Users', beta.users], ['Advertisers', beta.advertisers], ['Marketplace Ads', beta.marketplace_ads],
+          ['Imported Ads', beta.imported_ads], ['Favorites', beta.favorites], ['Searches', beta.searches],
+          ['Recoveries', beta.recoveries]
+        ];
+        document.getElementById('metrics').innerHTML = m.map(([k,v]) =>
+          '<div class="card"><h3>' + k + '</h3><div class="val">' + (v ?? 0) + '</div></div>'
+        ).join('');
+        document.getElementById('providers').innerHTML = (beta.provider_health || []).map(p =>
+          '<tr><td>' + (p.display_name || p.source_key) + '</td><td>' + badge(p.health_status || p.status) +
+          '</td><td>' + (p.last_sync_at || '—') + '</td><td>' + (p.consecutive_failures || 0) + '</td></tr>'
+        ).join('') || '<tr><td colspan="4">No provider data</td></tr>';
+        if (checklist.success) {
+          document.getElementById('checklist-score').textContent = checklist.summary.readiness_score + '%';
+          document.getElementById('checklist').innerHTML = checklist.items.map(i =>
+            '<tr><td>' + i.label + '</td><td>' + i.category + '</td><td>' + badge(i.status) + '</td></tr>'
+          ).join('');
+        }
+        if (trust.success) {
+          document.getElementById('trust-score').textContent = trust.audit.overall_score;
+          document.getElementById('trust-grade').textContent = 'Grade ' + trust.audit.grade;
+          document.getElementById('trust').innerHTML = Object.entries(trust.audit.categories).map(([k,v]) =>
+            '<tr><td>' + k + '</td><td>' + v.score + '%</td><td>' + v.passed + '/' + v.total + '</td></tr>'
+          ).join('');
+        }
+      } catch (e) {
+        alert('Error: ' + e.message);
+      }
+    }
+  </script>
+</body>
+</html>

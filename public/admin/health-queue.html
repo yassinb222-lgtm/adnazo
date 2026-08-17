@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adnazo — Queue health</title>
+  <link rel="stylesheet" href="/public/admin/admin.css">
+</head>
+<body>
+  <header>
+    <h1>Queue health</h1>
+    <p>Reuses GET /api/admin/beta-readiness queue stats</p>
+    <nav>
+      <a href="/admin/health">System</a>
+      <a href="/admin/queue-health">Queue</a>
+      <a href="/admin/provider-health">Providers</a>
+      <a href="/admin/database-health">Database</a>
+      <a href="/admin/search-health">Search</a>
+    </nav>
+  </header>
+  <main>
+    <div class="auth">
+      <label>Admin JWT: </label>
+      <input type="password" id="token">
+      <button type="button" onclick="load()">Load</button>
+    </div>
+    <p id="error" class="err"></p>
+    <div class="grid" id="queue"></div>
+  </main>
+  <script src="/public/admin/admin.js"></script>
+  <script>
+    async function load() {
+      document.getElementById("error").textContent = "";
+      try {
+        const data = await AdnazoAdmin.apiGet("/api/admin/beta-readiness");
+        AdnazoAdmin.kvGrid(data.queue || { status: "unknown" }, "queue");
+      } catch (err) {
+        document.getElementById("error").textContent = err.message;
+      }
+    }
+  </script>
+</body>
+</html>

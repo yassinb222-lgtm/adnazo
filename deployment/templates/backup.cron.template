@@ -1,0 +1,11 @@
+# Cron backup TEMPLATE
+# Install with: crontab backup.cron.template
+# Adjust paths before use. DO NOT enable until backup.sh is installed.
+
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Daily 02:15 UTC encrypted SQLite backup + off-site upload (operator-installed)
+# Implemented in-process as well: node-cron in server.js at 02:00 UTC.
+# This crontab is NOT installed automatically.
+15 2 * * * /usr/local/bin/adnazo-backup.sh >> /var/log/adnazo-backup.log 2>&1

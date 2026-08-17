@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adnazo</title>
+
+    <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+</head>
+
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+
+<header>
+
+    <h1>Adnazo</h1>
+
+    <div class="filters">
+
+        <select id="region">
+
+            <option value="">المنطقة</option>
+
+            <option value="الدار البيضاء">الدار البيضاء</option>
+            <option value="الرباط">الرباط</option>
+            <option value="سلا">سلا</option>
+            <option value="القنيطرة">القنيطرة</option>
+            <option value="فاس">فاس</option>
+            <option value="مكناس">مكناس</option>
+            <option value="وجدة">وجدة</option>
+            <option value="الناظور">الناظور</option>
+            <option value="الدريوش">الدريوش</option>
+            <option value="بركان">بركان</option>
+            <option value="السعيدية">السعيدية</option>
+            <option value="جرسيف">جرسيف</option>
+            <option value="تاوريرت">تاوريرت</option>
+            <option value="طنجة">طنجة</option>
+            <option value="تطوان">تطوان</option>
+            <option value="الحسيمة">الحسيمة</option>
+            <option value="شفشاون">شفشاون</option>
+            <option value="العرائش">العرائش</option>
+            <option value="مراكش">مراكش</option>
+            <option value="آسفي">آسفي</option>
+            <option value="الصويرة">الصويرة</option>
+            <option value="بني ملال">بني ملال</option>
+            <option value="خنيفرة">خنيفرة</option>
+            <option value="أكادير">أكادير</option>
+            <option value="تزنيت">تزنيت</option>
+            <option value="تارودانت">تارودانت</option>
+            <option value="ورزازات">ورزازات</option>
+            <option value="الراشيدية">الراشيدية</option>
+            <option value="كلميم">كلميم</option>
+            <option value="طانطان">طانطان</option>
+            <option value="العيون">العيون</option>
+            <option value="السمارة">السمارة</option>
+            <option value="الداخلة">الداخلة</option>
+
+        </select>
+
+        <select id="country">
+
+            <option value="">كل الدول</option>
+
+            <option value="المغرب">المغرب</option>
+            <option value="الجزائر">الجزائر</option>
+            <option value="تونس">تونس</option>
+            <option value="ليبيا">ليبيا</option>
+            <option value="مصر">مصر</option>
+            <option value="إسبانيا">إسبانيا</option>
+            <option value="فرنسا">فرنسا</option>
+            <option value="ألمانيا">ألمانيا</option>
+            <option value="إيطاليا">إيطاليا</option>
+            <option value="تركيا">تركيا</option>
+            <option value="السعودية">السعودية</option>
+            <option value="الإمارات">الإمارات</option>
+            <option value="قطر">قطر</option>
+            <option value="الكويت">الكويت</option>
+
+        </select>
+
+        <select id="category">
+
+            <option value="">
+                كل الفئات
+            </option>
+
+            <option value="ملابس">
+                ملابس
+            </option>
+
+            <option value="مكياج">
+                مكياج
+            </option>
+
+            <option value="ألعاب">
+                ألعاب
+            </option>
+
+        </select>
+
+        <input
+        type="text"
+        id="search"
+        placeholder="ابحث عن منتج..."
+        >
+
+    </div>
+
+</header>
+
+<main>
+
+    <div class="ads-grid">
+
+        <div class="ad-card">
+
+            <img
+            src="https://via.placeholder.com/300x200"
+            alt="منتج">
+
+            <div class="info">
+
+                <h3>حذاء رياضي</h3>
+
+                <p>
+                    إعلان ممول يظهر حالياً على فيسبوك
+                </p>
+
+                <span class="platform">
+                    Facebook
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="ad-card">
+
+            <img
+            src="https://via.placeholder.com/300x200"
+            alt="منتج">
+
+            <div class="info">
+
+                <h3>مستحضرات تجميل</h3>
+
+                <p>
+                    إعلان ممول يظهر حالياً على إنستغرام
+                </p>
+
+                <span class="platform">
+                    Instagram
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<script src="app.js"></script>
+
+</body>
+</html>

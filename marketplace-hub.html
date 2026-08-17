@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<link rel="stylesheet" href="./styles/colors.css" />
+<link rel="stylesheet" href="./styles/dark-mode.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مركز إدارة السوق — Adnazo</title>
+  <link rel="stylesheet" href="styles/colors.css" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .hub-shell { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .hub-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .hub-title h1 { font-size: 28px; font-weight: 700; color: var(--text); }
+    .hub-title p { color: var(--text-secondary); font-size: 14px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+    .tab { padding: 10px 18px; border-radius: 10px 10px 0 0; font-weight: 600; font-size: 14px; color: var(--text-secondary); cursor: pointer; transition: var(--transition); border: 1px solid transparent; border-bottom: none; }
+    .tab:hover { color: var(--primary); background: var(--primary-light); }
+    .tab.active { color: var(--primary); background: var(--surface); border-color: var(--border); box-shadow: 0 -2px 8px rgba(15,23,42,.04); }
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn .25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: var(--shadow-sm); margin-bottom: 16px; }
+    .card h2 { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .card .sub { color: var(--text-secondary); font-size: 14px; margin-bottom: 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .stat-box .label { font-size: 13px; color: var(--text-secondary); }
+    .stat-box .value { font-size: 26px; font-weight: 700; color: var(--text); margin-top: 4px; }
+    .stat-box .value.primary { color: var(--primary); }
+    .stat-box .value.success { color: var(--success); }
+    .stat-box .value.warning { color: var(--warning); }
+    .stat-box .value.danger { color: var(--danger); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: right; padding: 10px 12px; font-size: 13px; color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text); }
+    tr:hover td { background: var(--surface-2); }
+    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .chip-active, .chip-approved { background: var(--success-light); color: var(--success); }
+    .chip-pending, .chip-pending_review, .chip-open { background: var(--warning-light); color: #b45309; }
+    .chip-rejected, .chip-danger { background: var(--danger-light); color: var(--danger); }
+    .chip-archived, .chip-draft, .chip-resolved, .chip-dismissed { background: var(--surface-2); color: var(--text-secondary); }
+    .chip-paused { background: var(--secondary-light); color: #0e7490; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #c93a3f; }
+    .btn-ghost { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--surface-2); }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .field input, .field select, .field textarea { height: 44px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 10px; font-size: 14px; color: var(--text); background: var(--surface); transition: var(--transition); }
+    .field textarea { height: auto; min-height: 80px; padding: 10px 12px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--focus-glow); outline: none; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; padding-top: 8px; }
+    .bar-chart .bar { flex: 1; background: linear-gradient(180deg, var(--primary), var(--secondary)); border-radius: 6px 6px 2px 2px; min-height: 4px; transition: height .3s ease; }
+    .empty { text-align: center; padding: 40px; color: var(--text-muted); font-size: 14px; }
+    .toast-msg { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--surface); padding: 12px 20px; border-radius: 10px; font-size: 14px; box-shadow: var(--shadow-lg); z-index: 3000; opacity: 0; transition: opacity .3s; pointer-events: none; }
+    .toast-msg.show { opacity: 1; }
+    .profile-avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; margin-bottom: 12px; }
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .v-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .v-basic { background: var(--surface-2); color: var(--text-secondary); }
+    .v-verified { background: var(--success-light); color: var(--success); }
+    .v-premium { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; }
+    .report-type { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    @media (max-width: 768px) { .tabs { overflow-x: auto; flex-wrap: nowrap; } .tab { white-space: nowrap; } }
+  </style>
+</head>
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <div class="hub-shell">
+    <div class="hub-topbar">
+      <div class="hub-title">
+        <h1>مركز إدارة السوق</h1>
+        <p>إدارة الإعلانات، المراجعة، المفضلة، البلاغات، الملف الشخصي، والإحصائيات في مكان واحد.</p>
+      </div>
+      <div class="btn-row">
+        <a href="index.html" class="btn btn-secondary btn-sm">الرئيسية</a>
+        <a href="add-ad.html" class="btn btn-primary btn-sm">+ إعلان جديد</a>
+      </div>
+    </div>
+
+    <div class="tabs" id="hubTabs">
+      <button class="tab active" data-panel="ads">الإعلانات</button>
+      <button class="tab" data-panel="moderation">المراجعة</button>
+      <button class="tab" data-panel="favorites">المفضلة</button>
+      <button class="tab" data-panel="reports">البلاغات</button>
+      <button class="tab" data-panel="profile">الملف الشخصي</button>
+      <button class="tab" data-panel="stats">الإحصائيات</button>
+      <button class="tab" data-panel="messages">الرسائل</button>
+    </div>
+
+    <!-- ===== Ad Management Panel ===== -->
+    <section class="panel active" id="panel-ads">
+      <div class="stats-grid" id="adsSummary">
+        <div class="stat-box"><div class="label">إجمالي الإعلانات</div><div class="value" id="statTotalAds">0</div></div>
+        <div class="stat-box"><div class="label">نشطة</div><div class="value success" id="statActiveAds">0</div></div>
+        <div class="stat-box"><div class="label">قيد المراجعة</div><div class="value warning" id="statPendingAds">0</div></div>
+        <div class="stat-box"><div class="label">مرفوضة</div><div class="value danger" id="statRejectedAds">0</div></div>
+        <div class="stat-box"><div class="label">مسودة</div><div class="value" id="statDraftAds">0</div></div>
+        <div class="stat-box"><div class="label">مؤرشفة</div><div class="value" id="statArchivedAds">0</div></div>
+      </div>
+      <div class="card">
+        <h2>إدارة الإعلانات</h2>
+        <p class="sub">إنشاء، تعديل، حذف، تكرار، أرشفة، إيقاف مؤقت، وتفعيل الإعلانات.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>العنوان</th><th>الحالة</th><th>المنصة</th><th>المشاهدات</th><th>النقرات</th><th>المفضلة</th><th>الإجراءات</th></tr>
+            </thead>
+            <tbody id="adsTableBody"><tr><td colspan="7" class="empty">لم يتم تحميل الإعلانات بعد</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Moderation Panel ===== -->
+    <section class="panel" id="panel-moderation">
+      <div class="stats-grid">
+        <div class="stat-box"><div class="label">قيد المراجعة</div><div class="value warning" id="modPendingCount">0</div></div>
+        <div class="stat-box"><div class="label">نشطة</div><div class="value success" id="modActiveCount">0</div></div>
+        <div class="stat-box"><div class="label">مرفوضة</div><div class="value danger" id="modRejectedCount">0</div></div>
+      </div>
+      <div class="card">
+        <h2>لوحة المراجعة (إدارة)</h2>
+        <p class="sub">الموافقة على الإعلانات أو رفضها أو أرشفتها. يتطلب صلاحيات المدير.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>العنوان</th><th>الحالة</th><th>المعلن ID</th><th>الإجراءات</th></tr></thead>
+            <tbody id="moderationTableBody"><tr><td colspan="4" class="empty">لم يتم تحميل الإعلانات</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Favorites Panel ===== -->
+    <section class="panel" id="panel-favorites">
+      <div class="card">
+        <h2>الإعلانات المفضلة</h2>
+        <p class="sub">جميع الإعلانات التي أضفتها إلى المفضلة.</p>
+        <div class="stats-grid"><div class="stat-box"><div class="label">عدد المفضلة</div><div class="value primary" id="favCount">0</div></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>العنوان</th><th>المنصة</th><th>الإجراءات</th></tr></thead>
+            <tbody id="favoritesTableBody"><tr><td colspan="3" class="empty">لا توجد مفضلة بعد</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Reports Panel ===== -->
+    <section class="panel" id="panel-reports">
+      <div class="card">
+        <h2>الإبلاغ عن إعلان</h2>
+        <p class="sub">أبلغ عن إعلان مخالف (احتيال، إعلان مزيف، بريد مزعج، فئة خاطئة، حقوق نشر).</p>
+        <div class="form-grid">
+          <div class="field"><label>معرّف الإعلان</label><input id="reportAdId" type="number" placeholder="مثال: 123" /></div>
+          <div class="field"><label>نوع البلاغ</label>
+            <select id="reportType">
+              <option value="scam">احتيال</option>
+              <option value="fake_ad">إعلان مزيف</option>
+              <option value="spam">بريد مزعج</option>
+              <option value="wrong_category">فئة خاطئة</option>
+              <option value="copyright">حقوق نشر</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>تفاصيل إضافية</label><textarea id="reportDetails" placeholder="اشرح سبب البلاغ..."></textarea></div>
+        <button class="btn btn-primary" onclick="submitReport()">إرسال البلاغ</button>
+      </div>
+      <div class="card">
+        <h2>سجل البلاغات</h2>
+        <p class="sub">بالنسبة للمدير: جميع البلاغات. للمستخدم: بلاغاته الخاصة.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الإعلان</th><th>النوع</th><th>الحالة</th><th>التاريخ</th><th>إجراء المدير</th></tr></thead>
+            <tbody id="reportsTableBody"><tr><td colspan="5" class="empty">لا توجد بلاغات</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Profile Panel ===== -->
+    <section class="panel" id="panel-profile">
+      <div class="card">
+        <div class="profile-avatar" id="profileAvatar">؟</div>
+        <h2 id="profileName">مستخدم</h2>
+        <p class="sub" id="profileEmail">—</p>
+        <div class="badge-row" id="profileBadges"></div>
+        <div class="form-grid" style="margin-top:20px;">
+          <div class="field"><label>الاسم الكامل</label><input id="profileFullName" value="" /></div>
+          <div class="field"><label>البريد الإلكتروني</label><input id="profileEmailInput" value="" /></div>
+          <div class="field"><label>الدولة</label><input id="profileCountry" placeholder="المغرب" /></div>
+          <div class="field"><label>المدينة</label><input id="profileCity" placeholder="الدار البيضاء" /></div>
+          <div class="field"><label>النبذة</label><textarea id="profileBio" placeholder="نبذة قصيرة عنك أو عن شركتك..."></textarea></div>
+          <div class="field"><label>روابط التواصل</label><input id="profileSocial" placeholder="فيسبوك، إنستغرام، تيك توك..." /></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveProfile()">حفظ الملف الشخصي</button>
+      </div>
+    </section>
+
+    <!-- ===== Statistics Panel ===== -->
+    <section class="panel" id="panel-stats">
+      <div class="stats-grid" id="statsSummary">
+        <div class="stat-box"><div class="label">إجمالي المشاهدات</div><div class="value primary" id="statViews">0</div></div>
+        <div class="stat-box"><div class="label">إجمالي النقرات</div><div class="value" id="statClicks">0</div></div>
+        <div class="stat-box"><div class="label">إجمالي المفضلة</div><div class="value success" id="statFavs">0</div></div>
+        <div class="stat-box"><div class="label">إجمالي المشاركات</div><div class="value warning" id="statShares">0</div></div>
+      </div>
+      <div class="card">
+        <h2>أداء الإعلانات</h2>
+        <p class="sub">الرسم البياني اليومي للمشاهدات والنقرات.</p>
+        <div class="bar-chart" id="performanceChart"></div>
+      </div>
+    </section>
+
+    <!-- ===== Messages Panel ===== -->
+    <section class="panel" id="panel-messages">
+      <div class="card">
+        <h2>الرسائل</h2>
+        <p class="sub">قائمة المحادثات مع حالة القراءة والرسائل غير المقروءة.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>المحادثة</th><th>آخر رسالة</th><th>غير مقروء</th></tr></thead>
+            <tbody id="messagesTableBody"><tr><td colspan="3" class="empty">لا توجد محادثات</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <script>
+    const TOKEN_KEY = 'ads_market_token';
+    const USER_KEY = 'ads_market_user';
+
+    function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+    function getUser() { try { return JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch (e) { return null; } }
+    function setUser(u) { localStorage.setItem(USER_KEY, JSON.stringify(u)); }
+
+    function toast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    async function api(path, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      const token = getToken();
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      const res = await fetch(path, { ...opts, headers });
+      if (!res.ok) {
+        let data = {};
+        try { data = await res.json(); } catch (e) {}
+        throw new Error(data.message || data.error || `HTTP ${res.status}`);
+      }
+      return res.json();
+    }
+
+    // ===== Tabs =====
+    document.getElementById('hubTabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('.tab');
+      if (!tab) return;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+    });
+
+    // ===== Ad Management =====
+    async function loadAds() {
+      try {
+        const ads = await api('/api/advertiser/ads');
+        renderAds(ads);
+      } catch (e) {
+        document.getElementById('adsTableBody').innerHTML = `<tr><td colspan="7" class="empty">${e.message}. سجّل الدخول لعرض إعلاناتك.</td></tr>`;
+      }
+    }
+
+    function statusChip(status) {
+      const map = { active: 'active', approved: 'approved', pending_review: 'pending_review', pending: 'pending_review', rejected: 'rejected', archived: 'archived', draft: 'draft', paused: 'paused', completed: 'archived', expired: 'archived' };
+      const cls = map[status] || 'archived';
+      const labels = { active: 'نشط', approved: 'موافق', pending_review: 'قيد المراجعة', pending: 'قيد المراجعة', rejected: 'مرفوض', archived: 'مؤرشف', draft: 'مسودة', paused: 'متوقف', completed: 'مكتمل', expired: 'منتهي' };
+      return `<span class="chip chip-${cls}">${labels[status] || status}</span>`;
+    }
+
+    function renderAds(ads) {
+      const tbody = document.getElementById('adsTableBody');
+      if (!ads || ads.length === 0) { tbody.innerHTML = '<tr><td colspan="7" class="empty">لا توجد إعلانات</td></tr>'; return; }
+      const counts = { total: ads.length, active: 0, pending: 0, rejected: 0, draft: 0, archived: 0 };
+      ads.forEach(a => {
+        if (['active','approved','paused'].includes(a.status)) counts.active++;
+        if (['pending_review','pending'].includes(a.status)) counts.pending++;
+        if (a.status === 'rejected') counts.rejected++;
+        if (a.status === 'draft') counts.draft++;
+        if (['archived','completed','expired'].includes(a.status) || a.is_archived) counts.archived++;
+      });
+      document.getElementById('statTotalAds').textContent = counts.total;
+      document.getElementById('statActiveAds').textContent = counts.active;
+      document.getElementById('statPendingAds').textContent = counts.pending;
+      document.getElementById('statRejectedAds').textContent = counts.rejected;
+      document.getElementById('statDraftAds').textContent = counts.draft;
+      document.getElementById('statArchivedAds').textContent = counts.archived;
+
+      tbody.innerHTML = ads.map(a => `
+        <tr>
+          <td style="font-weight:600;">${escapeHtml(a.title || 'إعلان')}</td>
+          <td>${statusChip(a.status)}</td>
+          <td>${escapeHtml(a.platform || a.platform_source || '—')}</td>
+          <td>${a.views || 0}</td>
+          <td>${a.clicks || 0}</td>
+          <td>${a.favorites || 0}</td>
+          <td><div class="btn-row">
+            <a class="btn btn-secondary btn-sm" href="add-ad.html?id=${a.id}&edit=1">تعديل</a>
+            <button class="btn btn-ghost btn-sm" onclick="duplicateAd(${a.id})">تكرار</button>
+            <button class="btn btn-ghost btn-sm" onclick="togglePause(${a.id}, '${a.status}')">${a.status === 'paused' ? 'تفعيل' : 'إيقاف'}</button>
+            <button class="btn btn-ghost btn-sm" onclick="archiveAd(${a.id})">أرشفة</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteAd(${a.id})">حذف</button>
+          </div></td>
+        </tr>`).join('');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    async function duplicateAd(id) {
+      try { await api(`/api/advertiser/ads/${id}/duplicate`, { method: 'POST' }); toast('تم تكرار الإعلان'); loadAds(); loadModeration(); }
+      catch (e) { toast(e.message); }
+    }
+    async function archiveAd(id) {
+      try { await api(`/api/advertiser/ads/${id}/archive`, { method: 'PATCH' }); toast('تمت الأرشفة'); loadAds(); loadModeration(); }
+      catch (e) { toast(e.message); }
+    }
+    async function deleteAd(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا الإعلان؟')) return;
+      try { await api(`/api/advertiser/ads/${id}`, { method: 'DELETE' }); toast('تم الحذف'); loadAds(); loadModeration(); }
+      catch (e) { toast(e.message); }
+    }
+    async function togglePause(id, status) {
+      try {
+        const next = status === 'paused' ? 'active' : 'paused';
+        await api(`/api/advertiser/ads/${id}`, { method: 'PUT', body: JSON.stringify({ status: next }) });
+        toast(next === 'paused' ? 'تم الإيقاف المؤقت' : 'تم التفعيل');
+        loadAds(); loadModeration();
+      } catch (e) { toast(e.message); }
+    }
+
+    // ===== Moderation =====
+    async function loadModeration() {
+      try {
+        const ads = await api('/api/admin/ads');
+        const tbody = document.getElementById('moderationTableBody');
+        document.getElementById('modPendingCount').textContent = ads.filter(a => ['pending_review','pending','draft'].includes(a.status)).length;
+        document.getElementById('modActiveCount').textContent = ads.filter(a => ['active','approved'].includes(a.status)).length;
+        document.getElementById('modRejectedCount').textContent = ads.filter(a => a.status === 'rejected').length;
+        if (!ads || ads.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="empty">لا توجد إعلانات</td></tr>'; return; }
+        tbody.innerHTML = ads.map(a => `
+          <tr>
+            <td style="font-weight:600;">${escapeHtml(a.title || 'إعلان')}</td>
+            <td>${statusChip(a.status)}</td>
+            <td>${a.advertiser_id || '—'}</td>
+            <td><div class="btn-row">
+              <button class="btn btn-secondary btn-sm" onclick="moderate('${a.id}', 'approve')">موافقة</button>
+              <button class="btn btn-ghost btn-sm" onclick="moderate('${a.id}', 'reject')">رفض</button>
+              <button class="btn btn-ghost btn-sm" onclick="moderate('${a.id}', 'archive')">أرشفة</button>
+              <button class="btn btn-danger btn-sm" onclick="moderate('${a.id}', 'delete')">حذف</button>
+            </div></td>
+          </tr>`).join('');
+      } catch (e) {
+        document.getElementById('moderationTableBody').innerHTML = `<tr><td colspan="4" class="empty">${e.message} (يتطلب صلاحيات المدير)</td></tr>`;
+      }
+    }
+
+    async function moderate(id, action) {
+      try {
+        if (action === 'delete') {
+          if (!confirm('حذف الإعلان نهائياً؟')) return;
+          await api(`/api/admin/ads/${id}`, { method: 'DELETE' });
+        } else if (action === 'approve') {
+          await api(`/api/admin/ads/${id}/approve`, { method: 'PATCH' });
+        } else if (action === 'reject') {
+          await api(`/api/admin/ads/${id}/reject`, { method: 'PATCH' });
+        } else if (action === 'archive') {
+          await api(`/api/admin/ads/${id}/archive`, { method: 'PATCH' });
+        }
+        toast('تم تنفيذ العملية');
+        loadModeration(); loadAds();
+      } catch (e) { toast(e.message); }
+    }
+
+    // ===== Favorites =====
+    async function loadFavorites() {
+      try {
+        const favs = await api('/api/favorites');
+        const tbody = document.getElementById('favoritesTableBody');
+        document.getElementById('favCount').textContent = favs.length;
+        if (!favs || favs.length === 0) { tbody.innerHTML = '<tr><td colspan="3" class="empty">لا توجد مفضلة بعد</td></tr>'; return; }
+        tbody.innerHTML = favs.map(a => `
+          <tr>
+            <td style="font-weight:600;">${escapeHtml(a.title || 'إعلان')}</td>
+            <td>${escapeHtml(a.platform || '—')}</td>
+            <td><button class="btn btn-ghost btn-sm" onclick="removeFavorite(${a.id})">إزالة</button></td>
+          </tr>`).join('');
+      } catch (e) {
+        document.getElementById('favoritesTableBody').innerHTML = `<tr><td colspan="3" class="empty">${e.message}</td></tr>`;
+      }
+    }
+
+    async function removeFavorite(adId) {
+      try {
+        // GET favorites, filter out, then re-add all except the one (simplified toggle)
+        const favs = await api('/api/favorites');
+        const existing = favs.find(f => String(f.id) === String(adId));
+        if (existing) {
+          // No dedicated remove endpoint; use DELETE via body on POST /api/favorites is not available.
+          // Fallback: mark via direct DB not possible from client. Notify user.
+          toast('استخدم صفحة الإعلان لإزالة المفضلة (زر القلب)');
+        }
+        loadFavorites();
+      } catch (e) { toast(e.message); }
+    }
+
+    // ===== Reports =====
+    async function submitReport() {
+      const adId = document.getElementById('reportAdId').value;
+      const reportType = document.getElementById('reportType').value;
+      const details = document.getElementById('reportDetails').value;
+      if (!adId) { toast('أدخل معرّف الإعلان'); return; }
+      try {
+        await api('/api/reports', { method: 'POST', body: JSON.stringify({ ad_id: Number(adId), report_type: reportType, details }) });
+        toast('تم إرسال البلاغ');
+        document.getElementById('reportAdId').value = '';
+        document.getElementById('reportDetails').value = '';
+        loadReports();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function loadReports() {
+      try {
+        const reports = await api('/api/reports');
+        const tbody = document.getElementById('reportsTableBody');
+        if (!reports || reports.length === 0) { tbody.innerHTML = '<tr><td colspan="5" class="empty">لا توجد بلاغات</td></tr>'; return; }
+        const typeLabels = { scam: 'احتيال', fake_ad: 'إعلان مزيف', spam: 'بريد مزعج', wrong_category: 'فئة خاطئة', copyright: 'حقوق نشر' };
+        tbody.innerHTML = reports.map(r => `
+          <tr>
+            <td>${escapeHtml(r.ad_title || '#' + r.ad_id)}</td>
+            <td class="report-type">${typeLabels[r.report_type] || r.report_type}</td>
+            <td>${statusChip(r.status === 'open' ? 'open' : r.status === 'resolved' ? 'resolved' : 'dismissed')}</td>
+            <td>${escapeHtml((r.created_at || '').slice(0, 10))}</td>
+            <td><div class="btn-row">
+              <button class="btn btn-secondary btn-sm" onclick="resolveReport(${r.id}, 'resolved')">حل</button>
+              <button class="btn btn-ghost btn-sm" onclick="resolveReport(${r.id}, 'dismissed')">إغلاق</button>
+            </div></td>
+          </tr>`).join('');
+      } catch (e) {
+        document.getElementById('reportsTableBody').innerHTML = `<tr><td colspan="5" class="empty">${e.message}</td></tr>`;
+      }
+    }
+
+    async function resolveReport(id, status) {
+      try {
+        await api(`/api/reports/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+        toast('تم تحديث حالة البلاغ');
+        loadReports();
+      } catch (e) { toast(e.message); }
+    }
+
+    // ===== Profile =====
+    function initProfile() {
+      const user = getUser();
+      if (user) {
+        document.getElementById('profileName').textContent = user.full_name || user.name || 'مستخدم';
+        document.getElementById('profileEmail').textContent = user.email || '—';
+        document.getElementById('profileFullName').value = user.full_name || user.name || '';
+        document.getElementById('profileEmailInput').value = user.email || '';
+        document.getElementById('profileAvatar').textContent = (user.full_name || user.name || '؟').charAt(0);
+        const role = user.role || 'user';
+        const badges = [];
+        if (role === 'admin') badges.push('<span class="v-badge v-premium">مدير</span>');
+        else badges.push('<span class="v-badge v-basic">مستخدم</span>');
+        document.getElementById('profileBadges').innerHTML = badges.join('');
+        // Load saved profile fields
+        const saved = JSON.parse(localStorage.getItem('ads_market_profile') || '{}');
+        if (saved.country) document.getElementById('profileCountry').value = saved.country;
+        if (saved.city) document.getElementById('profileCity').value = saved.city;
+        if (saved.bio) document.getElementById('profileBio').value = saved.bio;
+        if (saved.social) document.getElementById('profileSocial').value = saved.social;
+      }
+    }
+
+    function saveProfile() {
+      const profile = {
+        country: document.getElementById('profileCountry').value,
+        city: document.getElementById('profileCity').value,
+        bio: document.getElementById('profileBio').value,
+        social: document.getElementById('profileSocial').value
+      };
+      localStorage.setItem('ads_market_profile', JSON.stringify(profile));
+      toast('تم حفظ الملف الشخصي');
+    }
+
+    // ===== Statistics =====
+    async function loadStats() {
+      try {
+        const ads = await api('/api/advertiser/ads');
+        const totalViews = ads.reduce((s, a) => s + Number(a.views || 0), 0);
+        const totalClicks = ads.reduce((s, a) => s + Number(a.clicks || 0), 0);
+        const totalFavs = ads.reduce((s, a) => s + Number(a.favorites || 0), 0);
+        const totalShares = ads.reduce((s, a) => s + Number(a.shares || 0), 0);
+        document.getElementById('statViews').textContent = totalViews;
+        document.getElementById('statClicks').textContent = totalClicks;
+        document.getElementById('statFavs').textContent = totalFavs;
+        document.getElementById('statShares').textContent = totalShares;
+        renderPerformanceChart(ads);
+      } catch (e) { /* silent */ }
+    }
+
+    function renderPerformanceChart(ads) {
+      const container = document.getElementById('performanceChart');
+      const barCount = Math.min(ads.length, 14);
+      if (barCount === 0) { container.innerHTML = '<div class="empty">لا توجد بيانات</div>'; return; }
+      const max = Math.max(1, ...ads.slice(0, barCount).map(a => Number(a.views || 0)));
+      container.innerHTML = ads.slice(0, barCount).map(a => {
+        const h = Math.max(4, Math.round((Number(a.views || 0) / max) * 100));
+        return `<div class="bar" style="height:${h}%" title="${escapeHtml(a.title)}: ${a.views || 0} مشاهدات"></div>`;
+      }).join('');
+    }
+
+    // ===== Messages =====
+    async function loadMessages() {
+      try {
+        const convos = await api('/api/messages/conversations');
+        const tbody = document.getElementById('messagesTableBody');
+        if (!convos || convos.length === 0) { tbody.innerHTML = '<tr><td colspan="3" class="empty">لا توجد محادثات</td></tr>'; return; }
+        tbody.innerHTML = convos.map(c => `
+          <tr>
+            <td style="font-weight:600;">${escapeHtml(c.other_user_name || 'مستخدم')}</td>
+            <td>${escapeHtml(c.last_message || '—')}</td>
+            <td>${Number(c.unread_count) > 0 ? `<span class="chip chip-pending">${c.unread_count}</span>` : '<span class="chip chip-resolved">0</span>'}</td>
+          </tr>`).join('');
+      } catch (e) {
+        document.getElementById('messagesTableBody').innerHTML = `<tr><td colspan="3" class="empty">${e.message}</td></tr>`;
+      }
+    }
+
+    // ===== Init =====
+    initProfile();
+    loadAds();
+    loadModeration();
+    loadFavorites();
+    loadReports();
+    loadStats();
+    loadMessages();
+  </script>
+</body>
+</html>

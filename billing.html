@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الفوترة - Adnazo</title>
+  <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+  <style>
+    .bill-page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+    .bill-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .bill-header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .bill-header p { color: #888; }
+
+    .bill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .bill-card {
+      background: var(--card-bg, #fff);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .bill-card .label {
+      color: #888;
+      font-size: 0.8rem;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+    .bill-card .value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+    .bill-card .value.green { color: #22c55e; }
+    .bill-card .value.red { color: #ef4444; }
+    .bill-card .value.blue { color: #e94560; }
+
+    .usage-section {
+      background: var(--card-bg, #fff);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-bottom: 2rem;
+    }
+    .usage-section h2 { margin-bottom: 1rem; font-size: 1.2rem; }
+    .usage-bar {
+      height: 12px;
+      background: rgba(0,0,0,0.08);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+    .usage-bar .fill {
+      height: 100%;
+      background: #e94560;
+      border-radius: 6px;
+      transition: width 0.5s ease;
+    }
+    .usage-bar .fill.low { background: #22c55e; }
+    .usage-bar .fill.medium { background: #f59e0b; }
+    .usage-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #888;
+    }
+
+    .payments-section {
+      background: var(--card-bg, #fff);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .payments-section h2 { margin-bottom: 1rem; font-size: 1.2rem; }
+    .payments-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .payments-table th, .payments-table td {
+      padding: 0.75rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      font-size: 0.85rem;
+    }
+    .payments-table th { font-weight: 600; background: rgba(0,0,0,0.03); }
+    .payments-table tr:last-child td { border-bottom: none; }
+    .payments-table .status {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .payments-table .status.completed { background: #dcfce7; color: #16a34a; }
+    .payments-table .status.pending { background: #fef9c3; color: #ca8a04; }
+
+    .btn-upgrade {
+      display: inline-block;
+      padding: 0.75rem 2rem;
+      background: #e94560;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .btn-upgrade:hover { background: #d63851; }
+
+    .no-auth {
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+    .no-auth h2 { margin-bottom: 1rem; }
+    .no-auth .login-btn {
+      display: inline-block;
+      padding: 0.75rem 2rem;
+      background: #e94560;
+      color: #fff;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .bill-grid { grid-template-columns: 1fr; }
+      .payments-table { font-size: 0.75rem; }
+    }
+  </style>
+</head>
+
+<body class="home-page"><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-logo">Adnazo</div>
+        <p>سوق الإعلانات الرقمية لوسائل التواصل الاجتماعي في مكان واحد.</p>
+      </div>
+      <nav class="main-nav" aria-label="القائمة الرئيسية">
+        <a href="index.html">الرئيسية</a>
+        <a href="advertiser-dashboard.html">لوحة المعلن</a>
+        <a href="subscription.html">الاشتراكات</a>
+        <a href="billing.html" class="active">الفوترة</a>
+        <a href="brand-directory.html">العلامات</a>
+      </nav>
+      <button id="themeToggle" class="theme-toggle" aria-label="تبديل الوضع الداكن">🌙</button>
+    </header>
+
+    <div class="bill-page" id="billPage">
+      <div class="bill-header">
+        <h1>لوحة الفوترة</h1>
+        <p>إدارة اشتراكك ومدفوعاتك</p>
+      </div>
+
+      <div class="bill-grid" id="summaryGrid">
+        <div class="bill-card">
+          <div class="label">الخطة الحالية</div>
+          <div class="value" id="currentPlan">—</div>
+        </div>
+        <div class="bill-card">
+          <div class="label">تاريخ الانتهاء</div>
+          <div class="value" id="expirationDate">—</div>
+        </div>
+        <div class="bill-card">
+          <div class="label">الإعلانات المستخدمة</div>
+          <div class="value" id="adsUsed">—</div>
+        </div>
+        <div class="bill-card">
+          <div class="label">الإعلانات المتبقية</div>
+          <div class="value green" id="adsRemaining">—</div>
+        </div>
+        <div class="bill-card">
+          <div class="label">السعر الشهري</div>
+          <div class="value blue" id="planPrice">—</div>
+        </div>
+      </div>
+
+      <div class="usage-section" id="usageSection">
+        <h2>استهلاك الإعلانات</h2>
+        <div class="usage-bar">
+          <div class="fill" id="usageFill"></div>
+        </div>
+        <div class="usage-meta">
+          <span id="usageText">—</span>
+          <span id="usagePercent">—</span>
+        </div>
+      </div>
+
+      <div class="payments-section">
+        <h2>سجل المدفوعات</h2>
+        <table class="payments-table">
+          <thead>
+            <tr>
+              <th>المبلغ</th>
+              <th>العملة</th>
+              <th>طريقة الدفع</th>
+              <th>الحالة</th>
+              <th>التاريخ</th>
+            </tr>
+          </thead>
+          <tbody id="paymentsBody">
+            <tr><td colspan="5" style="text-align:center;color:#888;">لا توجد مدفوعات بعد</td></tr>
+          </tbody>
+        </table>
+        <div style="text-align:center;margin-top:1.5rem;">
+          <a href="subscription.html" class="btn-upgrade">⬆ ترقية الخطط</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '';
+    const token = localStorage.getItem('token');
+
+    function formatDate(dateStr) {
+      if (!dateStr) return 'غير محدد';
+      const d = new Date(dateStr);
+      return d.toLocaleDateString('ar-MA');
+    }
+
+    function formatNum(n) {
+      n = Number(n) || 0;
+      if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+      if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+      return n.toString();
+    }
+
+    async function loadBilling() {
+      if (!token) {
+        document.getElementById('billPage').innerHTML = `
+          <div class="no-auth">
+            <h2>يرجى تسجيل الدخول</h2>
+            <p style="color:#888;margin-bottom:1.5rem;">لعرض لوحة الفوترة، يرجى تسجيل الدخول أولاً</p>
+            <a href="login.html" class="login-btn">تسجيل الدخول</a>
+          </div>
+        `;
+        return;
+      }
+
+      try {
+        // Load subscription & usage in parallel
+        const [subRes, usageRes, paymentsRes] = await Promise.all([
+          fetch(API_BASE + '/api/my-subscription', { headers: { 'Authorization': 'Bearer ' + token } }),
+          fetch(API_BASE + '/api/subscription/usage', { headers: { 'Authorization': 'Bearer ' + token } }),
+          fetch(API_BASE + '/api/payments', { headers: { 'Authorization': 'Bearer ' + token } })
+        ]);
+
+        if (!subRes.ok) throw new Error('Failed to load subscription');
+        const subData = await subRes.json();
+        const usageData = await usageRes.json();
+        const paymentsData = await paymentsRes.json();
+
+        // Plan info
+        const plan = subData.plan || {};
+        document.getElementById('currentPlan').textContent = plan.name || 'FREE';
+        document.getElementById('planPrice').textContent = (plan.price || 0) + ' MAD';
+
+        // Expiration
+        const expDate = subData.subscription ? subData.subscription.end_date : null;
+        document.getElementById('expirationDate').textContent = formatDate(expDate);
+
+        // Usage
+        const adsUsed = usageData.usage ? usageData.usage.ads || 0 : 0;
+        const maxAds = usageData.plan ? usageData.plan.max_ads : 5;
+        const adsRemaining = maxAds === Infinity || maxAds === 999999
+          ? 'غير محدود'
+          : Math.max(0, maxAds - adsUsed);
+
+        document.getElementById('adsUsed').textContent = adsUsed;
+        document.getElementById('adsRemaining').textContent = adsRemaining;
+
+        // Usage bar
+        if (maxAds !== Infinity && maxAds !== 999999 && maxAds > 0) {
+          const percent = Math.min(100, Math.round((adsUsed / maxAds) * 100));
+          const fill = document.getElementById('usageFill');
+          fill.style.width = percent + '%';
+          if (percent > 80) fill.classList.add('medium');
+          if (percent >= 100) fill.classList.add('red');
+          document.getElementById('usageText').textContent = adsUsed + ' / ' + maxAds + ' إعلان';
+          document.getElementById('usagePercent').textContent = percent + '%';
+        } else {
+          document.getElementById('usageFill').style.width = '5%';
+          document.getElementById('usageFill').classList.remove('medium');
+          document.getElementById('usageFill').classList.add('low');
+          document.getElementById('usageText').textContent = adsUsed + ' إعلان (غير محدود)';
+          document.getElementById('usagePercent').textContent = '∞';
+        }
+
+        // Payments
+        const payments = paymentsData || [];
+        const tbody = document.getElementById('paymentsBody');
+        if (payments.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#888;">لا توجد مدفوعات بعد</td></tr>';
+        } else {
+          tbody.innerHTML = payments.map(p => `
+            <tr>
+              <td><strong>${p.amount} ${p.currency || 'MAD'}</strong></td>
+              <td>${p.currency || 'MAD'}</td>
+              <td>${p.payment_method || 'بطاقة'}</td>
+              <td><span class="status ${p.status === 'completed' ? 'completed' : 'pending'}">${p.status === 'completed' ? 'مكتمل' : 'قيد التنفيذ'}</span></td>
+              <td>${formatDate(p.created_at)}</td>
+            </tr>
+          `).join('');
+        }
+      } catch (err) {
+        document.getElementById('billPage').innerHTML = `
+          <div class="no-auth">
+            <h2>حدث خطأ</h2>
+            <p style="color:#ef4444;">${err.message}</p>
+          </div>
+        `;
+      }
+    }
+
+    loadBilling();
+  </script>
+</body>
+</html>

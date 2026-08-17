@@ -1,0 +1,284 @@
+{
+  "total": 69,
+  "passed": 69,
+  "failed": 0,
+  "result": "ALL PASSED",
+  "suites": [
+    {
+      "name": "PaymentProvider is abstract (throws on unimplemented methods)",
+      "status": "PASS"
+    },
+    {
+      "name": "createPaymentProvider throws for unknown provider",
+      "status": "PASS"
+    },
+    {
+      "name": "createPaymentProvider creates Stripe provider",
+      "status": "PASS"
+    },
+    {
+      "name": "createPaymentProvider creates PayPal provider",
+      "status": "PASS"
+    },
+    {
+      "name": "createPaymentProvider creates CMI provider",
+      "status": "PASS"
+    },
+    {
+      "name": "Stripe createPayment returns payment intent",
+      "status": "PASS"
+    },
+    {
+      "name": "Stripe createPayment rejects invalid amount",
+      "status": "PASS"
+    },
+    {
+      "name": "Stripe verifyPayment returns payment details",
+      "status": "PASS"
+    },
+    {
+      "name": "Stripe refundPayment returns refund",
+      "status": "PASS"
+    },
+    {
+      "name": "Stripe createSubscription returns subscription",
+      "status": "PASS"
+    },
+    {
+      "name": "Stripe cancelSubscription returns canceled",
+      "status": "PASS"
+    },
+    {
+      "name": "Stripe verifyWebhookSignature parses JSON payload",
+      "status": "PASS"
+    },
+    {
+      "name": "Stripe getOrCreateCustomer returns customer",
+      "status": "PASS"
+    },
+    {
+      "name": "PayPal createPayment returns checkout URL",
+      "status": "PASS"
+    },
+    {
+      "name": "PayPal createPayment rejects missing returnUrl",
+      "status": "PASS"
+    },
+    {
+      "name": "PayPal verifyPayment returns payment details",
+      "status": "PASS"
+    },
+    {
+      "name": "PayPal refundPayment returns refund",
+      "status": "PASS"
+    },
+    {
+      "name": "PayPal createSubscription returns subscription",
+      "status": "PASS"
+    },
+    {
+      "name": "PayPal cancelSubscription returns canceled",
+      "status": "PASS"
+    },
+    {
+      "name": "PayPal verifyWebhookSignature parses JSON payload",
+      "status": "PASS"
+    },
+    {
+      "name": "PayPal getOrCreateCustomer returns customer",
+      "status": "PASS"
+    },
+    {
+      "name": "CMI createPayment returns checkout form data",
+      "status": "PASS"
+    },
+    {
+      "name": "CMI createPayment rejects missing credentials",
+      "status": "PASS"
+    },
+    {
+      "name": "CMI verifyPayment with callback params validates signature",
+      "status": "PASS"
+    },
+    {
+      "name": "CMI verifyPayment rejects invalid signature",
+      "status": "PASS"
+    },
+    {
+      "name": "CMI refundPayment returns refund",
+      "status": "PASS"
+    },
+    {
+      "name": "CMI createSubscription returns subscription",
+      "status": "PASS"
+    },
+    {
+      "name": "CMI cancelSubscription returns canceled",
+      "status": "PASS"
+    },
+    {
+      "name": "CMI getOrCreateCustomer returns customer",
+      "status": "PASS"
+    },
+    {
+      "name": "Payment service exports all original functions",
+      "status": "PASS"
+    },
+    {
+      "name": "Payment service exports new Phase 14.2 functions",
+      "status": "PASS"
+    },
+    {
+      "name": "generateInvoiceNumber returns formatted number",
+      "status": "PASS"
+    },
+    {
+      "name": "generateTransactionId returns formatted ID for stripe",
+      "status": "PASS"
+    },
+    {
+      "name": "generateTransactionId returns formatted ID for paypal",
+      "status": "PASS"
+    },
+    {
+      "name": "generateTransactionId returns formatted ID for cmi",
+      "status": "PASS"
+    },
+    {
+      "name": "getPaymentProvider returns Stripe provider",
+      "status": "PASS"
+    },
+    {
+      "name": "getPaymentProvider returns PayPal provider",
+      "status": "PASS"
+    },
+    {
+      "name": "getPaymentProvider returns CMI provider",
+      "status": "PASS"
+    },
+    {
+      "name": "getDefaultProvider returns a provider instance",
+      "status": "PASS"
+    },
+    {
+      "name": "PROVIDERS config has all three providers",
+      "status": "PASS"
+    },
+    {
+      "name": "WebhookHandler initializes all providers",
+      "status": "PASS"
+    },
+    {
+      "name": "WebhookHandler processes Stripe payment_intent.succeeded",
+      "status": "PASS"
+    },
+    {
+      "name": "WebhookHandler processes PayPal PAYMENT.CAPTURE.COMPLETED",
+      "status": "PASS"
+    },
+    {
+      "name": "WebhookHandler processes CMI payment_status",
+      "status": "PASS"
+    },
+    {
+      "name": "WebhookHandler rejects unknown provider",
+      "status": "PASS"
+    },
+    {
+      "name": "WebhookHandler rejects missing signature",
+      "status": "PASS"
+    },
+    {
+      "name": "WebhookHandler handles unhandled event types",
+      "status": "PASS"
+    },
+    {
+      "name": "WebhookHandler getWebhookConfig returns config for stripe",
+      "status": "PASS"
+    },
+    {
+      "name": "WebhookHandler getWebhookConfig returns config for paypal",
+      "status": "PASS"
+    },
+    {
+      "name": "WebhookHandler getWebhookConfig returns config for cmi",
+      "status": "PASS"
+    },
+    {
+      "name": "WebhookHandler getWebhookConfig returns null for unknown",
+      "status": "PASS"
+    },
+    {
+      "name": "Subscription billing exports all functions",
+      "status": "PASS"
+    },
+    {
+      "name": "SUBSCRIPTION_STATUS has all required statuses",
+      "status": "PASS"
+    },
+    {
+      "name": "GRACE_PERIOD_DAYS is 7",
+      "status": "PASS"
+    },
+    {
+      "name": "MAX_RETRY_ATTEMPTS is 3",
+      "status": "PASS"
+    },
+    {
+      "name": "createSubscription is disabled (D2 Step 8)",
+      "status": "PASS"
+    },
+    {
+      "name": "cancelSubscription throws for non-existent subscription",
+      "status": "PASS"
+    },
+    {
+      "name": "getSubscriptionStatus returns hasSubscription=false for unknown user",
+      "status": "PASS"
+    },
+    {
+      "name": "getSubscriptionsNeedingAttention returns array",
+      "status": "PASS"
+    },
+    {
+      "name": "STRIPE_SECRET_KEY in .env.example",
+      "status": "PASS"
+    },
+    {
+      "name": "STRIPE_WEBHOOK_SECRET in .env.example",
+      "status": "PASS"
+    },
+    {
+      "name": "PAYPAL_CLIENT_ID in .env.example",
+      "status": "PASS"
+    },
+    {
+      "name": "PAYPAL_CLIENT_SECRET in .env.example",
+      "status": "PASS"
+    },
+    {
+      "name": "CMI_MERCHANT_ID in .env.example",
+      "status": "PASS"
+    },
+    {
+      "name": "CMI_STORE_KEY in .env.example",
+      "status": "PASS"
+    },
+    {
+      "name": "PAYMENT_PROVIDER in .env.example",
+      "status": "PASS"
+    },
+    {
+      "name": "SUBSCRIPTION_DURATION_DAYS in .env.example",
+      "status": "PASS"
+    },
+    {
+      "name": "GRACE_PERIOD_DAYS in .env.example",
+      "status": "PASS"
+    },
+    {
+      "name": "MAX_RETRY_ATTEMPTS in .env.example",
+      "status": "PASS"
+    }
+  ]
+}

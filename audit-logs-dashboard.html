@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audit Logs Dashboard | Adnazo</title>
+<link rel="stylesheet" href="/css/launch.css">
+<link rel="stylesheet" href="../../styles/colors.css" />
+<link rel="stylesheet" href="../../styles/dark-mode.css" />
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/footer.css">
+<style>
+.audit-hero{background:linear-gradient(135deg,#0f172a,#1e40af);color:white;padding:40px 0;text-align:center}
+.audit-hero h1{font-size:2rem;margin-bottom:8px}
+.audit-hero p{opacity:.9}
+.audit-section{padding:30px 0}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:30px}
+.stat-card{background:var(--bg-card,var(--surface,#fff));border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center}
+.stat-card .number{font-size:2rem;font-weight:700;color:var(--primary)}
+.stat-card .label{color:var(--gray);font-size:.9rem}
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+.filters select,.filters input{padding:10px;border:1px solid var(--border);border-radius:8px;font-size:.9rem}
+.filters select{min-width:150px}
+.filters input{flex:1;min-width:200px}
+.logs-table{width:100%;border-collapse:collapse;background:var(--bg-card,var(--surface,#fff));border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.logs-table th{background:var(--dark);color:white;padding:12px 16px;text-align:left;font-size:.85rem}
+.logs-table td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:.85rem}
+.logs-table tr:hover{background:var(--light)}
+.badge{display:inline-block;padding:4px 8px;border-radius:4px;font-size:.75rem;font-weight:600}
+.badge-success{background:#dcfce7;color:#166534}
+.badge-warning{background:#fef3c7;color:#92400e}
+.badge-error{background:#fee2e2;color:#991b1b}
+.badge-info{background:#dbeafe;color:#1e40af}
+.event-icon{font-size:1.2rem;margin-right:8px}
+.pagination{display:flex;justify-content:center;gap:8px;margin-top:20px}
+.pagination button{padding:8px 16px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card,var(--surface,#fff));cursor:pointer}
+.pagination button:hover{background:var(--primary);color:white}
+.pagination button:disabled{opacity:.5;cursor:not-allowed}
+.export-btn{background:var(--primary);color:white;padding:10px 20px;border:none;border-radius:8px;cursor:pointer;font-weight:600}
+.export-btn:hover{background:var(--primary-dark)}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-top">
+    <div class="container header-top-inner">
+      <a href="/index.html" class="logo">Adnazo</a>
+      <div class="search-bar">
+        <input type="text" placeholder="Search ads, products, brands..." class="search-input">
+        <button class="search-btn">🔍</button>
+      </div>
+      <div class="header-actions">
+        <div class="dropdown">
+          <button class="icon-btn">🌐</button>
+          <div class="dropdown-menu">
+            <a href="#" data-lang="ar">العربية</a>
+            <a href="#" data-lang="fr">Français</a>
+            <a href="#" data-lang="en">English</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="icon-btn">💱</button>
+          <div class="dropdown-menu">
+            <a href="#">MAD - درهم</a>
+            <a href="#">EUR - €</a>
+            <a href="#">USD - $</a>
+            <a href="#">SAR - ر.س</a>
+            <a href="#">AED - د.إ</a>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="(function(){const d=document.body.classList.toggle('dark');document.body.classList.toggle('dark-mode',d);localStorage.setItem('adsMarketTheme',d?'dark':'light');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#0A0F1C':'#635BFF';})()">🌙</button>
+        <div class="dropdown">
+          <button class="icon-btn">🔔<span class="badge">3</span></button>
+          <div class="dropdown-menu">
+            <a href="#">New message from Karim</a>
+            <a href="#">Your ad was approved</a>
+            <a href="#">New follower</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="icon-btn">💬<span class="badge">5</span></button>
+          <div class="dropdown-menu">
+            <a href="#">Message from Fatima</a>
+            <a href="#">Message from Ahmed</a>
+            <a href="#">Message from Sara</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="icon-btn">❤️</button>
+          <div class="dropdown-menu">
+            <a href="#">Saved Ads</a>
+            <a href="#">Saved Products</a>
+            <a href="#">Saved Brands</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="user-btn">👤</button>
+          <div class="dropdown-menu">
+            <a href="#">My Dashboard</a>
+            <a href="#">My Ads</a>
+            <a href="#">My Orders</a>
+            <a href="#">Settings</a>
+            <a href="#">Logout</a>
+          </div>
+        </div>
+      </div>
+      <button class="hamburger" onclick="document.querySelector('.mobile-nav').classList.toggle('open')">☰</button>
+    </div>
+  </div>
+  <nav class="header-nav">
+    <div class="container header-nav-inner">
+      <div class="dropdown">
+        <button class="nav-link">Categories ▾</button>
+        <div class="dropdown-menu wide">
+          <a href="#">Vehicles</a><a href="#">Real Estate</a><a href="#">Electronics</a>
+          <a href="#">Phones</a><a href="#">Computers</a><a href="#">Home Appliances</a>
+          <a href="#">Fashion</a><a href="#">Beauty</a><a href="#">Sports</a>
+          <a href="#">Jobs</a><a href="#">Services</a><a href="#">Tourism</a>
+          <a href="#">Restaurants</a><a href="#">Education</a><a href="#">Books</a>
+          <a href="#">Games</a><a href="#">Pets</a><a href="#">Agriculture</a>
+          <a href="#">Industry</a><a href="#">Business</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="nav-link">Brands ▾</button>
+        <div class="dropdown-menu">
+          <a href="#">Samsung</a><a href="#">Apple</a><a href="#">Nike</a>
+          <a href="#">Adidas</a><a href="#">Zara</a><a href="#">H&M</a>
+          <a href="#">LG</a><a href="#">Sony</a><a href="#">Huawei</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="nav-link">Products ▾</button>
+        <div class="dropdown-menu">
+          <a href="#">Smartphones</a><a href="#">Laptops</a><a href="#">Tablets</a>
+          <a href="#">Cameras</a><a href="#">TVs</a><a href="#">Audio</a>
+          <a href="#">Wearables</a><a href="#">Accessories</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="nav-link">Advertisers ▾</button>
+        <div class="dropdown-menu">
+          <a href="#">Top Advertisers</a><a href="#">Verified</a><a href="#">New</a>
+          <a href="#">Categories</a><a href="#">Rankings</a>
+        </div>
+      </div>
+      <a href="/add-ad.html" class="nav-cta">+ Post Ad</a>
+    </div>
+  </nav>
+  <nav class="mobile-nav">
+    <a href="/index.html">Home</a>
+    <a href="/about.html">About</a>
+    <a href="/help.html">Help</a>
+    <a href="/faq.html">FAQ</a>
+    <a href="/contact.html">Contact</a>
+    <a href="/add-ad.html">Post Ad</a>
+    <a href="/login.html">Login</a>
+    <a href="/register.html">Register</a>
+  </nav>
+</header>
+
+<div class="audit-hero">
+  <div class="container">
+    <h1>📋 Audit Logs Dashboard</h1>
+    <p>Track all system events, user actions, and security incidents</p>
+  </div>
+</div>
+
+<div class="audit-section">
+  <div class="container">
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card"><div class="number" id="total-logs">0</div><div class="label">Total Logs</div></div>
+      <div class="stat-card"><div class="number" id="today-logs">0</div><div class="label">Last 24 Hours</div></div>
+      <div class="stat-card"><div class="number" id="user-events">0</div><div class="label">User Events</div></div>
+      <div class="stat-card"><div class="number" id="admin-events">0</div><div class="label">Admin Actions</div></div>
+      <div class="stat-card"><div class="number" id="security-events">0</div><div class="label">Security Events</div></div>
+    </div>
+
+    <div class="filters">
+      <select id="event-type-filter">
+        <option value="">All Event Types</option>
+        <option value="user_login">User Login</option>
+        <option value="user_logout">User Logout</option>
+        <option value="user_register">Registration</option>
+        <option value="ad_create">Ad Created</option>
+        <option value="ad_update">Ad Updated</option>
+        <option value="ad_delete">Ad Deleted</option>
+        <option value="product_create">Product Created</option>
+        <option value="product_update">Product Updated</option>
+        <option value="product_delete">Product Deleted</option>
+        <option value="payment_create">Payment</option>
+        <option value="admin_action">Admin Action</option>
+        <option value="security_event">Security Event</option>
+      </select>
+      <select id="severity-filter">
+        <option value="">All Severities</option>
+        <option value="info">Info</option>
+        <option value="warning">Warning</option>
+        <option value="error">Error</option>
+      </select>
+      <input type="text" id="search-input" placeholder="Search by user, entity, or details...">
+      <button class="export-btn" onclick="exportLogs()">📥 Export</button>
+    </div>
+
+    <table class="logs-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Event</th>
+          <th>User</th>
+          <th>Entity</th>
+          <th>Details</th>
+          <th>Severity</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="logs-body">
+        <tr><td colspan="7" style="text-align:center;color:var(--gray)">Loading logs...</td></tr>
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button onclick="changePage(-1)" id="prev-btn">← Prev</button>
+      <span id="page-info" style="padding:8px 16px">Page 1</span>
+      <button onclick="changePage(1)" id="next-btn">Next →</button>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-newsletter">
+    <div class="container newsletter-inner">
+      <div>
+        <h3>Subscribe to Our Newsletter</h3>
+        <p>Get the latest marketplace news, tips, and exclusive offers.</p>
+      </div>
+      <form class="newsletter-form">
+        <input type="email" placeholder="Enter your email" class="newsletter-input">
+        <button type="submit" class="btn">Subscribe</button>
+      </form>
+    </div>
+  </div>
+  <div class="footer-main">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="/about.html">About</a>
+        <a href="/careers.html">Careers</a>
+        <a href="/investors.html">Investors</a>
+        <a href="/press.html">Press</a>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a href="/blog.html">Blog</a>
+        <a href="/api-docs.html">API</a>
+        <a href="/help.html">Help Center</a>
+        <a href="/faq.html">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/cookies.html">Cookies</a>
+        <a href="/data-protection.html">GDPR</a>
+      </div>
+      <div class="footer-col">
+        <h4>Marketplace</h4>
+        <a href="/advertiser-guide.html">Advertisers</a>
+        <a href="/seller-guide.html">Sellers</a>
+        <a href="/brand-directory.html">Brands</a>
+        <a href="/products.html">Products</a>
+      </div>
+      <div class="footer-col">
+        <h4>Follow Us</h4>
+        <div class="social-links">
+          <a href="#" class="social-link" title="Facebook">📘</a>
+          <a href="#" class="social-link" title="Instagram">📷</a>
+          <a href="#" class="social-link" title="TikTok">🎵</a>
+          <a href="#" class="social-link" title="X">✖️</a>
+          <a href="#" class="social-link" title="LinkedIn">💼</a>
+          <a href="#" class="social-link" title="YouTube">🎬</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container footer-bottom-inner">
+      <p>© 2025 Adnazo. All rights reserved.</p>
+      <div class="footer-lang">
+        <a href="#" data-lang="ar">العربية</a>
+        <a href="#" data-lang="fr">Français</a>
+        <a href="#" data-lang="en">English</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+let currentPage = 1;
+const pageSize = 50;
+
+const EVENT_ICONS = {
+    user_login: '🔑', user_logout: '🚪', user_register: '📝',
+    ad_create: '📢', ad_update: '✏️', ad_delete: '🗑️',
+    product_create: '📦', product_update: '✏️', product_delete: '🗑️',
+    payment_create: '💳', payment_verify: '✅', payment_refund: '↩️', payment_cancel: '❌',
+    admin_action: '🛡️', security_event: '🚨'
+};
+
+const EVENT_LABELS = {
+    user_login: 'User Login', user_logout: 'User Logout', user_register: 'Registration',
+    ad_create: 'Ad Created', ad_update: 'Ad Updated', ad_delete: 'Ad Deleted',
+    product_create: 'Product Created', product_update: 'Product Updated', product_delete: 'Product Deleted',
+    payment_create: 'Payment', payment_verify: 'Payment Verified', payment_refund: 'Payment Refunded', payment_cancel: 'Payment Cancelled',
+    admin_action: 'Admin Action', security_event: 'Security Event'
+};
+
+async function loadStats() {
+    try {
+        const res = await fetch('/api/audit-logs/stats', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+        const stats = await res.json();
+        document.getElementById('total-logs').textContent = stats.total || 0;
+        document.getElementById('today-logs').textContent = (stats.recent24h || []).reduce((s, e) => s + e.count, 0);
+        document.getElementById('user-events').textContent = (stats.byEvent || []).filter(e => ['user_login','user_logout','user_register'].includes(e.event_type)).reduce((s, e) => s + e.count, 0);
+        document.getElementById('admin-events').textContent = (stats.byEvent || []).find(e => e.event_type === 'admin_action')?.count || 0;
+        document.getElementById('security-events').textContent = (stats.byEvent || []).find(e => e.event_type === 'security_event')?.count || 0;
+    } catch (err) {
+        console.error('Failed to load stats:', err);
+    }
+}
+
+async function loadLogs() {
+    const eventType = document.getElementById('event-type-filter').value;
+    const severity = document.getElementById('severity-filter').value;
+    const search = document.getElementById('search-input').value;
+    const offset = (currentPage - 1) * pageSize;
+
+    let url = `/api/audit-logs?limit=${pageSize}&offset=${offset}`;
+    if (eventType) url += `&event_type=${eventType}`;
+    if (severity) url += `&severity=${severity}`;
+
+    try {
+        const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+        const logs = await res.json();
+        const tbody = document.getElementById('logs-body');
+
+        if (logs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--gray)">No logs found</td></tr>';
+            return;
+        }
+
+        const filtered = search ? logs.filter(l => JSON.stringify(l).toLowerCase().includes(search.toLowerCase())) : logs;
+
+        tbody.innerHTML = filtered.map(log => `
+            <tr>
+                <td>${new Date(log.created_at).toLocaleString()}</td>
+                <td><span class="event-icon">${EVENT_ICONS[log.event_type] || '📋'}</span>${EVENT_LABELS[log.event_type] || log.event_type}</td>
+                <td>${log.user_email || log.admin_email || 'System'}</td>
+                <td>${log.entity_type || '-'} ${log.entity_id ? '#' + log.entity_id : ''}</td>
+                <td>${JSON.stringify(log.details || {}).substring(0, 50)}</td>
+                <td><span class="badge badge-${log.severity === 'error' ? 'error' : log.severity === 'warning' ? 'warning' : 'info'}">${log.severity || 'info'}</span></td>
+                <td><span class="badge badge-${log.status === 'success' ? 'success' : 'error'}">${log.status || 'success'}</span></td>
+            </tr>
+        `).join('');
+
+        document.getElementById('page-info').textContent = `Page ${currentPage}`;
+        document.getElementById('prev-btn').disabled = currentPage === 1;
+    } catch (err) {
+        console.error('Failed to load logs:', err);
+        document.getElementById('logs-body').innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--gray)">Failed to load logs. Please check authentication.</td></tr>';
+    }
+}
+
+function changePage(delta) {
+    currentPage = Math.max(1, currentPage + delta);
+    loadLogs();
+}
+
+async function exportLogs() {
+    try {
+        const res = await fetch('/api/audit-logs/export', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+        const logs = await res.json();
+        const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `audit-logs-${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    } catch (err) {
+        console.error('Export failed:', err);
+    }
+}
+
+document.getElementById('event-type-filter').addEventListener('change', () => { currentPage = 1; loadLogs(); });
+document.getElementById('severity-filter').addEventListener('change', () => { currentPage = 1; loadLogs(); });
+document.getElementById('search-input').addEventListener('input', () => { currentPage = 1; loadLogs(); });
+
+loadStats();
+loadLogs();
+</script>
+</body>
+</html>

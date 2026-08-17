@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoring Center | Adnazo</title>
+<link rel="stylesheet" href="/css/launch.css">
+<link rel="stylesheet" href="../../styles/colors.css" />
+<link rel="stylesheet" href="../../styles/dark-mode.css" />
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/footer.css">
+<style>
+.mon-hero{background:linear-gradient(135deg,#0f172a,#1e40af);color:white;padding:40px 0;text-align:center}
+.mon-hero h1{font-size:2rem;margin-bottom:8px}
+.mon-hero p{opacity:.9}
+.mon-section{padding:30px 0}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:30px}
+.stat-card{background:var(--bg-card,var(--surface,#fff));border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center}
+.stat-card .number{font-size:1.8rem;font-weight:700;color:var(--primary)}
+.stat-card .label{color:var(--gray);font-size:.85rem;margin-top:4px}
+.stat-card .sub{color:var(--gray);font-size:.75rem;margin-top:4px}
+.progress-bar{background:var(--border);border-radius:4px;height:8px;margin-top:12px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;transition:width .5s}
+.pf-green{background:#22c55e}.pf-yellow{background:#f59e0b}.pf-red{background:#ef4444}.pf-blue{background:#3b82f6}
+.status-row{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--bg-card,var(--surface,#fff))}
+.status-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.dot-green{background:#22c55e}.dot-yellow{background:#f59e0b}.dot-red{background:#ef4444}
+.section-title{font-size:1.4rem;font-weight:600;color:var(--dark);margin-bottom:20px;margin-top:30px}
+.section-title:first-child{margin-top:0}
+.error-item{border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:8px;background:var(--bg-card,var(--surface,#fff))}
+.error-item .error-time{font-size:.75rem;color:var(--gray)}
+.error-item .error-msg{font-size:.9rem;color:#dc2626;margin-top:4px}
+.alert-item{border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:8px;background:var(--bg-card,var(--surface,#fff))}
+.alert-item .alert-sev{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:4px;margin-right:8px}
+.sev-critical{background:#fee2e2;color:#991b1b}
+.sev-warning{background:#fef3c7;color:#92400e}
+.sev-info{background:#dbeafe;color:#1e40af}
+.api-endpoint-row{display:flex;justify-content:space-between;padding:8px 16px;border-bottom:1px solid var(--border);font-size:.85rem}
+.api-endpoint-row:last-child{border-bottom:none}
+.refresh-btn{background:var(--primary);color:white;padding:10px 20px;border:none;border-radius:8px;cursor:pointer;font-weight:600;margin-bottom:20px}
+.refresh-btn:hover{background:var(--primary-dark)}
+.last-updated{color:var(--gray);font-size:.8rem;margin-left:12px}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-top">
+    <div class="container header-top-inner">
+      <a href="/index.html" class="logo">Adnazo</a>
+      <div class="search-bar">
+        <input type="text" placeholder="Search ads, products, brands..." class="search-input">
+        <button class="search-btn">🔍</button>
+      </div>
+      <div class="header-actions">
+        <div class="dropdown">
+          <button class="icon-btn">🌐</button>
+          <div class="dropdown-menu">
+            <a href="#" data-lang="ar">العربية</a>
+            <a href="#" data-lang="fr">Français</a>
+            <a href="#" data-lang="en">English</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="icon-btn">💱</button>
+          <div class="dropdown-menu">
+            <a href="#">MAD - درهم</a>
+            <a href="#">EUR - €</a>
+            <a href="#">USD - $</a>
+            <a href="#">SAR - ر.س</a>
+            <a href="#">AED - د.إ</a>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="(function(){const d=document.body.classList.toggle('dark');document.body.classList.toggle('dark-mode',d);localStorage.setItem('adsMarketTheme',d?'dark':'light');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#0A0F1C':'#635BFF';})()">🌙</button>
+        <div class="dropdown">
+          <button class="icon-btn">🔔<span class="badge">3</span></button>
+          <div class="dropdown-menu">
+            <a href="#">New message from Karim</a>
+            <a href="#">Your ad was approved</a>
+            <a href="#">New follower</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="icon-btn">💬<span class="badge">5</span></button>
+          <div class="dropdown-menu">
+            <a href="#">Message from Fatima</a>
+            <a href="#">Message from Ahmed</a>
+            <a href="#">Message from Sara</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="icon-btn">❤️</button>
+          <div class="dropdown-menu">
+            <a href="#">Saved Ads</a>
+            <a href="#">Saved Products</a>
+            <a href="#">Saved Brands</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="user-btn">👤</button>
+          <div class="dropdown-menu">
+            <a href="#">My Dashboard</a>
+            <a href="#">My Ads</a>
+            <a href="#">My Orders</a>
+            <a href="#">Settings</a>
+            <a href="#">Logout</a>
+          </div>
+        </div>
+      </div>
+      <button class="hamburger" onclick="document.querySelector('.mobile-nav').classList.toggle('open')">☰</button>
+    </div>
+  </div>
+  <nav class="header-nav">
+    <div class="container header-nav-inner">
+      <div class="dropdown">
+        <button class="nav-link">Categories ▾</button>
+        <div class="dropdown-menu wide">
+          <a href="#">Vehicles</a><a href="#">Real Estate</a><a href="#">Electronics</a>
+          <a href="#">Phones</a><a href="#">Computers</a><a href="#">Home Appliances</a>
+          <a href="#">Fashion</a><a href="#">Beauty</a><a href="#">Sports</a>
+          <a href="#">Jobs</a><a href="#">Services</a><a href="#">Tourism</a>
+          <a href="#">Restaurants</a><a href="#">Education</a><a href="#">Books</a>
+          <a href="#">Games</a><a href="#">Pets</a><a href="#">Agriculture</a>
+          <a href="#">Industry</a><a href="#">Business</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="nav-link">Brands ▾</button>
+        <div class="dropdown-menu">
+          <a href="#">Samsung</a><a href="#">Apple</a><a href="#">Nike</a>
+          <a href="#">Adidas</a><a href="#">Zara</a><a href="#">H&M</a>
+          <a href="#">LG</a><a href="#">Sony</a><a href="#">Huawei</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="nav-link">Products ▾</button>
+        <div class="dropdown-menu">
+          <a href="#">Smartphones</a><a href="#">Laptops</a><a href="#">Tablets</a>
+          <a href="#">Cameras</a><a href="#">TVs</a><a href="#">Audio</a>
+          <a href="#">Wearables</a><a href="#">Accessories</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="nav-link">Advertisers ▾</button>
+        <div class="dropdown-menu">
+          <a href="#">Top Advertisers</a><a href="#">Verified</a><a href="#">New</a>
+          <a href="#">Categories</a><a href="#">Rankings</a>
+        </div>
+      </div>
+      <a href="/add-ad.html" class="nav-cta">+ Post Ad</a>
+    </div>
+  </nav>
+  <nav class="mobile-nav">
+    <a href="/index.html">Home</a>
+    <a href="/about.html">About</a>
+    <a href="/help.html">Help</a>
+    <a href="/faq.html">FAQ</a>
+    <a href="/contact.html">Contact</a>
+    <a href="/add-ad.html">Post Ad</a>
+    <a href="/login.html">Login</a>
+    <a href="/register.html">Register</a>
+  </nav>
+</header>
+
+<div class="mon-hero">
+  <div class="container">
+    <h1>📊 Monitoring Center</h1>
+    <p>Real-time system monitoring and health dashboard</p>
+  </div>
+</div>
+
+<div class="mon-section">
+  <div class="container">
+    <button class="refresh-btn" onclick="loadMonitoring()">🔄 Refresh</button>
+    <span class="last-updated" id="last-updated">Not yet loaded</span>
+
+    <!-- Server Health -->
+    <h3 class="section-title">🖥️ Server Health</h3>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="number" id="server-status">-</div>
+        <div class="label">Status</div>
+        <div class="sub" id="server-uptime">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="node-version">-</div>
+        <div class="label">Node.js</div>
+        <div class="sub" id="platform">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="cpu-usage">-</div>
+        <div class="label">CPU Usage</div>
+        <div class="progress-bar"><div class="progress-fill pf-green" id="cpu-bar"></div></div>
+        <div class="sub" id="cpu-cores">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="ram-used">-</div>
+        <div class="label">RAM Used</div>
+        <div class="progress-bar"><div class="progress-fill pf-blue" id="ram-bar"></div></div>
+        <div class="sub" id="ram-total">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="env">-</div>
+        <div class="label">Environment</div>
+        <div class="sub">Production ready</div>
+      </div>
+    </div>
+
+    <!-- Database & Redis & Queue -->
+    <h3 class="section-title">🗄️ Infrastructure</h3>
+    <div class="status-row">
+      <span><span class="status-dot" id="db-dot"></span>Database</span>
+      <span id="db-status">Checking...</span>
+    </div>
+    <div class="status-row">
+      <span><span class="status-dot" id="redis-dot"></span>Redis</span>
+      <span id="redis-status">Checking...</span>
+    </div>
+    <div class="status-row">
+      <span><span class="status-dot" id="queue-dot"></span>Queue System</span>
+      <span id="queue-status">Checking...</span>
+    </div>
+
+    <!-- API Status -->
+    <h3 class="section-title">🔌 API Status</h3>
+    <div class="status-row">
+      <span>Total Requests</span>
+      <span id="api-total">-</span>
+    </div>
+    <div class="status-row">
+      <span>Success Rate</span>
+      <span id="api-success-rate">-</span>
+    </div>
+    <div class="status-row">
+      <span>Average Response Time</span>
+      <span id="api-avg-time">-</span>
+    </div>
+    <div class="status-row">
+      <span>Failed Requests</span>
+      <span id="api-failed">-</span>
+    </div>
+
+    <!-- Uptime -->
+    <h3 class="section-title">⏱️ Uptime Monitoring</h3>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="number" id="uptime-total">-</div>
+        <div class="label">Total Checks</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="uptime-percent">-</div>
+        <div class="label">Uptime %</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="uptime-24h">-</div>
+        <div class="label">24h Uptime</div>
+      </div>
+    </div>
+
+    <!-- Errors -->
+    <h3 class="section-title">🚨 Recent Errors</h3>
+    <div id="errors-list"><p style="color:var(--gray)">Loading...</p></div>
+
+    <!-- Security Alerts -->
+    <h3 class="section-title">🛡️ Security Alerts</h3>
+    <div id="alerts-list"><p style="color:var(--gray)">Loading...</p></div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-newsletter">
+    <div class="container newsletter-inner">
+      <div>
+        <h3>Subscribe to Our Newsletter</h3>
+        <p>Get the latest marketplace news, tips, and exclusive offers.</p>
+      </div>
+      <form class="newsletter-form">
+        <input type="email" placeholder="Enter your email" class="newsletter-input">
+        <button type="submit" class="btn">Subscribe</button>
+      </form>
+    </div>
+  </div>
+  <div class="footer-main">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="/about.html">About</a>
+        <a href="/careers.html">Careers</a>
+        <a href="/investors.html">Investors</a>
+        <a href="/press.html">Press</a>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a href="/blog.html">Blog</a>
+        <a href="/api-docs.html">API</a>
+        <a href="/help.html">Help Center</a>
+        <a href="/faq.html">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/cookies.html">Cookies</a>
+        <a href="/data-protection.html">GDPR</a>
+      </div>
+      <div class="footer-col">
+        <h4>Marketplace</h4>
+        <a href="/advertiser-guide.html">Advertisers</a>
+        <a href="/seller-guide.html">Sellers</a>
+        <a href="/brand-directory.html">Brands</a>
+        <a href="/products.html">Products</a>
+      </div>
+      <div class="footer-col">
+        <h4>Follow Us</h4>
+        <div class="social-links">
+          <a href="#" class="social-link" title="Facebook">📘</a>
+          <a href="#" class="social-link" title="Instagram">📷</a>
+          <a href="#" class="social-link" title="TikTok">🎵</a>
+          <a href="#" class="social-link" title="X">✖️</a>
+          <a href="#" class="social-link" title="LinkedIn">💼</a>
+          <a href="#" class="social-link" title="YouTube">🎬</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container footer-bottom-inner">
+      <p>© 2025 Adnazo. All rights reserved.</p>
+      <div class="footer-lang">
+        <a href="#" data-lang="ar">العربية</a>
+        <a href="#" data-lang="fr">Français</a>
+        <a href="#" data-lang="en">English</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const AUTH_HEADERS = { 'Authorization': 'Bearer ' + localStorage.getItem('token') };
+
+async function loadMonitoring() {
+    try {
+        const res = await fetch('/api/monitoring', { headers: AUTH_HEADERS });
+        const data = await res.json();
+
+        document.getElementById('last-updated').textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+
+        // Server Health
+        document.getElementById('server-status').textContent = data.server?.health?.status || '-';
+        document.getElementById('server-uptime').textContent = data.server?.health?.uptime || '-';
+        document.getElementById('node-version').textContent = data.server?.health?.nodeVersion || '-';
+        document.getElementById('platform').textContent = data.server?.health?.platform || '-';
+        document.getElementById('env').textContent = data.server?.health?.environment || '-';
+
+        // CPU
+        const cpu = data.server?.cpu?.usage || 0;
+        document.getElementById('cpu-usage').textContent = cpu + '%';
+        document.getElementById('cpu-cores').textContent = data.server?.cpu?.cores + ' cores';
+        const cpuBar = document.getElementById('cpu-bar');
+        cpuBar.style.width = cpu + '%';
+        cpuBar.className = 'progress-fill ' + (cpu > 90 ? 'pf-red' : cpu > 70 ? 'pf-yellow' : 'pf-green');
+
+        // RAM
+        const ram = data.server?.ram?.usagePercent || 0;
+        document.getElementById('ram-used').textContent = data.server?.ram?.used || '-';
+        document.getElementById('ram-total').textContent = 'of ' + (data.server?.ram?.total || '-');
+        const ramBar = document.getElementById('ram-bar');
+        ramBar.style.width = ram + '%';
+        ramBar.className = 'progress-fill ' + (ram > 90 ? 'pf-red' : ram > 70 ? 'pf-yellow' : 'pf-blue');
+
+        // Database
+        const db = data.database || {};
+        document.getElementById('db-status').textContent = db.status === 'connected' ? '✅ Connected' : '❌ ' + (db.error || 'Disconnected');
+        document.getElementById('db-dot').className = 'status-dot ' + (db.status === 'connected' ? 'dot-green' : 'dot-red');
+
+        // Redis
+        const redis = data.redis || {};
+        document.getElementById('redis-status').textContent = redis.status === 'connected' ? '✅ Connected' : '❌ Disconnected';
+        document.getElementById('redis-dot').className = 'status-dot ' + (redis.status === 'connected' ? 'dot-green' : 'dot-red');
+
+        // Queue
+        const queue = data.queue || {};
+        document.getElementById('queue-status').textContent = queue.status === 'connected' ? '✅ Connected' : '❌ Disconnected';
+        document.getElementById('queue-dot').className = 'status-dot ' + (queue.status === 'connected' ? 'dot-green' : 'dot-red');
+
+        // API
+        const api = data.api || {};
+        document.getElementById('api-total').textContent = api.total || 0;
+        document.getElementById('api-success-rate').textContent = (api.successRate || 100) + '%';
+        document.getElementById('api-avg-time').textContent = (api.avgResponseTime || 0) + 'ms';
+        document.getElementById('api-failed').textContent = api.failed || 0;
+
+        // Uptime
+        const uptime = data.uptime || {};
+        document.getElementById('uptime-total').textContent = uptime.totalChecks || 0;
+        document.getElementById('uptime-percent').textContent = (uptime.uptimePercent || 100) + '%';
+        document.getElementById('uptime-24h').textContent = (uptime.uptime24hPercent || 100) + '%';
+
+        // Errors
+        const errors = data.errors || [];
+        const errorsList = document.getElementById('errors-list');
+        if (errors.length === 0) {
+            errorsList.innerHTML = '<p style="color:var(--gray)">No errors recorded</p>';
+        } else {
+            errorsList.innerHTML = errors.map(e => `
+                <div class="error-item">
+                    <div class="error-time">${new Date(e.timestamp).toLocaleString()}</div>
+                    <div class="error-msg">${e.message}</div>
+                    <div style="font-size:.75rem;color:var(--gray)">${e.path || ''} ${e.method || ''}</div>
+                </div>
+            `).join('');
+        }
+
+        // Security Alerts
+        const alerts = data.securityAlerts || [];
+        const alertsList = document.getElementById('alerts-list');
+        if (alerts.length === 0) {
+            alertsList.innerHTML = '<p style="color:var(--gray)">No security alerts</p>';
+        } else {
+            alertsList.innerHTML = alerts.map(a => `
+                <div class="alert-item">
+                    <span class="alert-sev sev-${a.severity}">${a.severity.toUpperCase()}</span>
+                    <span style="font-size:.85rem">${a.message}</span>
+                    <div style="font-size:.75rem;color:var(--gray);margin-top:4px">${new Date(a.timestamp).toLocaleString()}</div>
+                </div>
+            `).join('');
+        }
+
+    } catch (err) {
+        console.error('Failed to load monitoring:', err);
+        document.getElementById('last-updated').textContent = 'Failed to load monitoring data';
+    }
+}
+
+// Auto-refresh every 30 seconds
+loadMonitoring();
+setInterval(loadMonitoring, 30000);
+</script>
+</body>
+</html>

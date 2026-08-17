@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wallet & Payments - Adnazo</title>
+  <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+  <style>
+    .wallet-page { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
+    .wallet-header { text-align: center; margin-bottom: 2rem; }
+    .wallet-header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .wallet-header p { color: #888; }
+    .balance-card { background: linear-gradient(135deg, #635BFF, #6f42c1); color: #fff; border-radius: 16px; padding: 2rem; text-align: center; margin-bottom: 2rem; box-shadow: 0 8px 24px rgba(13,110,253,0.3); }
+    .balance-card .label { opacity: 0.85; font-size: 0.9rem; margin-bottom: 0.5rem; }
+    .balance-card .value { font-size: 2.8rem; font-weight: 800; }
+    .balance-card .sub { opacity: 0.85; margin-top: 0.5rem; font-size: 0.85rem; }
+    .actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .action-card { background: var(--card-bg, #fff); border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+    .action-card h3 { margin-bottom: 1rem; color: #1a1a2e; }
+    .action-card label { display: block; font-size: 0.8rem; color: #888; margin-bottom: 0.3rem; }
+    .action-card input, .action-card select { width: 100%; padding: 0.6rem; border:1px solid var(--border-color); border-radius: 8px; margin-bottom: 0.75rem; font-size: 0.9rem; }
+    .btn { display: inline-block; width: 100%; padding: 0.6rem; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; color: #fff; }
+    .btn-primary { background: #635BFF; }
+    .btn-danger { background: #DC2626; }
+    .btn-purple { background: #a855f7; }
+    .btn-success { background: #16A34A; }
+    .btn-sm { width: auto; padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+    .section { background: var(--card-bg, #fff); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+    .section h2 { font-size: 1.3rem; margin-bottom: 1rem; color: #1a1a2e; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .tabs button { padding: 0.5rem 1rem; border:1px solid var(--border-color); background:var(--bg-card,var(--surface,#fff)); border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
+    .tabs button.active { background: #635BFF; color: #fff; border-color: #635BFF; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #e5e7eb; }
+    th { color: #888; font-weight: 600; font-size: 0.85rem; }
+    .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #dbeafe; color: #5148E5; }
+    .badge-purple { background: #f3e8ff; color: #6b21a8; }
+    .empty-state { text-align: center; padding: 3rem 1rem; color: #888; }
+    .loading { text-align: center; padding: 2rem; color: #888; }
+    .msg { padding: 0.75rem; border-radius: 8px; margin-top: 0.5rem; font-size: 0.85rem; display: none; }
+    .msg.success { background: #dcfce7; color: #166534; display: block; }
+    .msg.error { background: #fee2e2; color: #991b1b; display: block; }
+    .currency-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1rem; }
+    .currency-badge { background: rgba(255,255,255,0.2); padding: 0.3rem 0.8rem; border-radius: 999px; font-size: 0.8rem; }
+    .method-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .method-item { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; border:1px solid var(--border-color); border-radius: 8px; }
+    .method-item .method-info { display: flex; align-items: center; gap: 0.75rem; }
+    .method-item .method-actions { display: flex; gap: 0.5rem; }
+    .method-icon { font-size: 1.5rem; }
+    .default-badge { background: #dcfce7; color: #166534; padding: 0.2rem 0.5rem; border-radius: 999px; font-size: 0.7rem; }
+  </style>
+</head>
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <div class="wallet-page">
+    <div class="wallet-header">
+      <h1>Wallet & Payments</h1>
+      <p>Manage your balance, deposit, withdraw, transfer funds, invoices, and subscriptions</p>
+    </div>
+
+    <div class="balance-card">
+      <div class="label">Available Balance</div>
+      <div class="value" id="walletBalance">--</div>
+      <div class="sub">Wallet ID: <span id="walletId">--</span></div>
+      <div class="currency-badges" id="currencyBadges"></div>
+    </div>
+
+    <div class="actions-grid">
+      <div class="action-card">
+        <h3>Deposit Funds</h3>
+        <label>Amount</label>
+        <input type="number" id="depositAmount" min="0" step="0.01" placeholder="0.00" />
+        <label>Currency</label>
+        <select id="depositCurrency"></select>
+        <label>Provider</label>
+        <select id="depositProvider">
+          <option value="stripe">Stripe</option>
+          <option value="paypal">PayPal</option>
+          <option value="apple_pay">Apple Pay</option>
+          <option value="google_pay">Google Pay</option>
+          <option value="bank_card">Bank Card</option>
+        </select>
+        <button class="btn btn-primary" onclick="deposit()">Deposit</button>
+        <div class="msg" id="depositMsg"></div>
+      </div>
+
+      <div class="action-card">
+        <h3>Withdraw Funds</h3>
+        <label>Amount</label>
+        <input type="number" id="withdrawAmount" min="0" step="0.01" placeholder="0.00" />
+        <label>Currency</label>
+        <select id="withdrawCurrency"></select>
+        <button class="btn btn-danger" onclick="withdraw()">Withdraw</button>
+        <div class="msg" id="withdrawMsg"></div>
+      </div>
+
+      <div class="action-card">
+        <h3>Transfer Funds</h3>
+        <label>Recipient User ID</label>
+        <input type="number" id="transferRecipient" placeholder="User ID" />
+        <label>Amount</label>
+        <input type="number" id="transferAmount" min="0" step="0.01" placeholder="0.00" />
+        <label>Currency</label>
+        <select id="transferCurrency"></select>
+        <button class="btn btn-purple" onclick="transfer()">Transfer</button>
+        <div class="msg" id="transferMsg"></div>
+      </div>
+
+      <div class="action-card">
+        <h3>Vendor Payout</h3>
+        <label>Amount</label>
+        <input type="number" id="payoutAmount" min="0" step="0.01" placeholder="0.00" />
+        <label>Currency</label>
+        <select id="payoutCurrency"></select>
+        <label>Method</label>
+        <select id="payoutMethod">
+          <option value="bank_transfer">Bank Transfer</option>
+          <option value="paypal">PayPal</option>
+          <option value="payoneer">Payoneer</option>
+          <option value="stripe">Stripe</option>
+        </select>
+        <button class="btn btn-success" onclick="payout()">Request Payout</button>
+        <div class="msg" id="payoutMsg"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Payment Methods</h2>
+      <div class="method-list" id="paymentMethods"><div class="loading">Loading...</div></div>
+      <div style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <button class="btn btn-sm btn-primary" onclick="addCardMethod()">+ Add Card</button>
+        <button class="btn btn-sm btn-primary" onclick="addPaypalMethod()">+ Add PayPal</button>
+        <button class="btn btn-sm btn-primary" onclick="addApplePayMethod()">+ Apple Pay</button>
+        <button class="btn btn-sm btn-primary" onclick="addGooglePayMethod()">+ Google Pay</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>History</h2>
+      <div class="tabs">
+        <button class="active" onclick="showTab('wallet')">Wallet</button>
+        <button onclick="showTab('payments')">Payments</button>
+        <button onclick="showTab('invoices')">Invoices</button>
+        <button onclick="showTab('recurring')">Subscriptions</button>
+        <button onclick="showTab('payouts')">Payouts</button>
+      </div>
+      <div id="walletTab"><div class="loading">Loading...</div></div>
+      <div id="paymentsTab" style="display:none"><div class="loading">Loading...</div></div>
+      <div id="invoicesTab" style="display:none"><div class="loading">Loading...</div></div>
+      <div id="recurringTab" style="display:none"><div class="loading">Loading...</div></div>
+      <div id="payoutsTab" style="display:none"><div class="loading">Loading...</div></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPPORTED_CURRENCIES = ['USD', 'EUR', 'GBP', 'MAD', 'SAR', 'AED'];
+
+    async function api(url, method = 'GET', body = null) {
+      const token = localStorage.getItem('token');
+      if (!token) { window.location.href = '/login.html'; throw new Error('No token'); }
+      const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+      const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : null });
+      if (res.status === 401 || res.status === 403) { window.location.href = '/login.html'; throw new Error('Unauthorized'); }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || data.message || 'Request failed');
+      return data;
+    }
+
+    function populateCurrencies() {
+      const opts = SUPPORTED_CURRENCIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      ['depositCurrency', 'withdrawCurrency', 'transferCurrency', 'payoutCurrency'].forEach(id => {
+        document.getElementById(id).innerHTML = opts;
+      });
+      document.getElementById('currencyBadges').innerHTML = SUPPORTED_CURRENCIES.map(c => `<span class="currency-badge">${c}</span>`).join('');
+    }
+
+    function showMsg(id, type, text) {
+      const el = document.getElementById(id);
+      el.className = `msg ${type}`;
+      el.textContent = text;
+      setTimeout(() => { el.className = 'msg'; }, 5000);
+    }
+
+    function statusBadge(status) {
+      const map = {
+        completed: 'badge-success', success: 'badge-success', paid: 'badge-success', active: 'badge-success',
+        pending: 'badge-warning', unpaid: 'badge-warning', cancelled: 'badge-warning',
+        refunded: 'badge-info', invoice: 'badge-info',
+        flagged: 'badge-danger', failed: 'badge-danger', rejected: 'badge-danger'
+      };
+      return `<span class="badge ${map[status] || 'badge-info'}">${status || 'unknown'}</span>`;
+    }
+
+    async function loadWallet() {
+      const data = await api('/api/wallet');
+      document.getElementById('walletBalance').textContent = `${Number(data.balance).toLocaleString()} ${data.currency}`;
+      document.getElementById('walletId').textContent = data.id;
+    }
+
+    // ===== Payment Methods =====
+    async function loadPaymentMethods() {
+      const container = document.getElementById('paymentMethods');
+      try {
+        const methods = await api('/api/payment-methods');
+        if (!methods.length) { container.innerHTML = '<div class="empty-state">No payment methods saved</div>'; return; }
+        const icons = { card: '💳', paypal: '🅿️', apple_pay: '🍎', google_pay: 'G', bank_account: '🏦' };
+        container.innerHTML = methods.map(m => `
+          <div class="method-item">
+            <div class="method-info">
+              <span class="method-icon">${icons[m.method_type] || '💳'}</span>
+              <div>
+                <strong>${m.method_type.replace(/_/g, ' ').toUpperCase()}</strong> ${m.card_brand ? `(${m.card_brand})` : ''}
+                ${m.last_four ? `<span style="color:#888">**** ${m.last_four}</span>` : ''}
+                ${m.is_default ? '<span class="default-badge">Default</span>' : ''}
+              </div>
+            </div>
+            <div class="method-actions">
+              ${!m.is_default ? `<button class="btn btn-sm btn-primary" onclick="setDefaultMethod(${m.id})">Set Default</button>` : ''}
+              <button class="btn btn-sm btn-danger" onclick="removeMethod(${m.id})">Remove</button>
+            </div>
+          </div>`).join('');
+      } catch (err) {
+        container.innerHTML = `<div class="empty-state">${err.message}</div>`;
+      }
+    }
+
+    async function addCardMethod() {
+      const method_type = 'card';
+      const provider = 'bank_card';
+      const last_four = prompt('Enter last 4 digits of card:');
+      if (!last_four) return;
+      const card_brand = prompt('Enter card brand (Visa/Mastercard/Amex):', 'Visa');
+      try {
+        await api('/api/payment-methods', 'POST', { method_type, provider, last_four, card_brand });
+        loadPaymentMethods();
+      } catch (err) { alert(err.message); }
+    }
+
+    async function addPaypalMethod() {
+      try { await api('/api/payment-methods', 'POST', { method_type: 'paypal', provider: 'paypal' }); loadPaymentMethods(); }
+      catch (err) { alert(err.message); }
+    }
+
+    async function addApplePayMethod() {
+      try { await api('/api/payment-methods', 'POST', { method_type: 'apple_pay', provider: 'apple_pay' }); loadPaymentMethods(); }
+      catch (err) { alert(err.message); }
+    }
+
+    async function addGooglePayMethod() {
+      try { await api('/api/payment-methods', 'POST', { method_type: 'google_pay', provider: 'google_pay' }); loadPaymentMethods(); }
+      catch (err) { alert(err.message); }
+    }
+
+    async function setDefaultMethod(id) {
+      try { await api(`/api/payment-methods/${id}/default`, 'POST'); loadPaymentMethods(); }
+      catch (err) { alert(err.message); }
+    }
+
+    async function removeMethod(id) {
+      try { await api(`/api/payment-methods/${id}`, 'DELETE'); loadPaymentMethods(); }
+      catch (err) { alert(err.message); }
+    }
+
+    // ===== Deposit / Withdraw / Transfer / Payout =====
+    async function deposit() {
+      const amount = document.getElementById('depositAmount').value;
+      const currency = document.getElementById('depositCurrency').value;
+      const provider = document.getElementById('depositProvider').value;
+      if (!amount || Number(amount) <= 0) { showMsg('depositMsg', 'error', 'Enter a valid amount'); return; }
+      try {
+        const res = await api('/api/wallet/deposit', 'POST', { amount: Number(amount), currency, provider });
+        showMsg('depositMsg', 'success', `Deposited ${amount} ${currency} successfully`);
+        loadWallet(); loadWalletTransactions();
+      } catch (err) { showMsg('depositMsg', 'error', err.message || 'Deposit failed'); }
+    }
+
+    async function withdraw() {
+      const amount = document.getElementById('withdrawAmount').value;
+      const currency = document.getElementById('withdrawCurrency').value;
+      if (!amount || Number(amount) <= 0) { showMsg('withdrawMsg', 'error', 'Enter a valid amount'); return; }
+      try {
+        const res = await api('/api/wallet/withdraw', 'POST', { amount: Number(amount), currency });
+        showMsg('withdrawMsg', 'success', `Withdrawn ${amount} ${currency} successfully`);
+        loadWallet(); loadWalletTransactions();
+      } catch (err) { showMsg('withdrawMsg', 'error', err.message || 'Withdrawal failed'); }
+    }
+
+    async function transfer() {
+      const recipient = document.getElementById('transferRecipient').value;
+      const amount = document.getElementById('transferAmount').value;
+      const currency = document.getElementById('transferCurrency').value;
+      if (!recipient || !amount || Number(amount) <= 0) { showMsg('transferMsg', 'error', 'Enter valid recipient and amount'); return; }
+      try {
+        const res = await api('/api/wallet/transfer', 'POST', { recipient_id: Number(recipient), amount: Number(amount), currency });
+        showMsg('transferMsg', 'success', `Transferred ${amount} ${currency} successfully`);
+        loadWallet(); loadWalletTransactions();
+      } catch (err) { showMsg('transferMsg', 'error', err.message || 'Transfer failed'); }
+    }
+
+    async function payout() {
+      const amount = document.getElementById('payoutAmount').value;
+      const method = document.getElementById('payoutMethod').value;
+      if (!amount || Number(amount) <= 0) { showMsg('payoutMsg', 'error', 'Enter a valid amount'); return; }
+      try {
+        const res = await api('/api/vendor/payout', 'POST', { amount: Number(amount), method });
+        showMsg('payoutMsg', 'success', `Payout of ${amount} requested`);
+        loadWallet(); loadWalletTransactions(); loadPayouts();
+      } catch (err) { showMsg('payoutMsg', 'error', err.message || 'Payout failed'); }
+    }
+
+    // ===== History Tabs =====
+    async function loadWalletTransactions() {
+      const rows = await api('/api/wallet/history');
+      const container = document.getElementById('walletTab');
+      if (!rows.length) { container.innerHTML = '<div class="empty-state">No wallet transactions</div>'; return; }
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>Type</th><th>Amount</th><th>Balance After</th><th>Status</th><th>Reference</th><th>Date</th></tr></thead>
+          <tbody>
+            ${rows.map(t => `
+              <tr>
+                <td>${t.transaction_type}</td>
+                <td>${Number(t.amount).toLocaleString()}</td>
+                <td>${Number(t.balance_after).toLocaleString()}</td>
+                <td>${statusBadge(t.status)}</td>
+                <td>${t.reference || '--'}</td>
+                <td>${new Date(t.created_at).toLocaleString()}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    async function loadPaymentHistory() {
+      const rows = await api('/api/payments/history');
+      const container = document.getElementById('paymentsTab');
+      if (!rows.length) { container.innerHTML = '<div class="empty-state">No payment history</div>'; return; }
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>ID</th><th>Type</th><th>Provider</th><th>Amount</th><th>Currency</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            ${rows.map(t => `
+              <tr>
+                <td>${t.id}</td>
+                <td>${t.transaction_type}</td>
+                <td>${t.provider}</td>
+                <td>${Number(t.amount).toLocaleString()}</td>
+                <td>${t.currency}</td>
+                <td>${statusBadge(t.status)}</td>
+                <td>${new Date(t.created_at).toLocaleString()}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    async function loadInvoices() {
+      const container = document.getElementById('invoicesTab');
+      try {
+        const rows = await api('/api/invoices/list');
+        if (!rows.length) { container.innerHTML = '<div class="empty-state">No invoices</div>'; return; }
+        container.innerHTML = `
+          <table>
+            <thead><tr><th>Invoice #</th><th>Description</th><th>Amount</th><th>Currency</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody>
+              ${rows.map(i => `
+                <tr>
+                  <td>${i.invoice_number}</td>
+                  <td>${i.description || '--'}</td>
+                  <td>${Number(i.amount).toLocaleString()}</td>
+                  <td>${i.currency}</td>
+                  <td>${statusBadge(i.status)}</td>
+                  <td>${new Date(i.created_at).toLocaleDateString()}</td>
+                  <td>${i.status === 'unpaid' ? `<button class="btn btn-sm btn-success" onclick="payInvoice(${i.id})">Pay</button>` : '--'}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`;
+      } catch (err) {
+        container.innerHTML = `<div class="empty-state">${err.message}</div>`;
+      }
+    }
+
+    async function payInvoice(id) {
+      try {
+        await api(`/api/invoices/${id}/pay`, 'POST');
+        loadInvoices(); loadWallet(); loadWalletTransactions();
+      } catch (err) { alert(err.message); }
+    }
+
+    async function loadRecurring() {
+      const container = document.getElementById('recurringTab');
+      try {
+        const rows = await api('/api/recurring-billing');
+        if (!rows.length) { container.innerHTML = '<div class="empty-state">No active subscriptions</div>'; return; }
+        container.innerHTML = `
+          <table>
+            <thead><tr><th>ID</th><th>Plan</th><th>Amount</th><th>Currency</th><th>Cycle</th><th>Next Billing</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr>
+                  <td>${r.id}</td>
+                  <td>${r.plan_id}</td>
+                  <td>${Number(r.amount).toLocaleString()}</td>
+                  <td>${r.currency}</td>
+                  <td>${r.billing_cycle}</td>
+                  <td>${new Date(r.next_billing_date).toLocaleDateString()}</td>
+                  <td>${statusBadge(r.status)}</td>
+                  <td>${r.status === 'active' ? `<button class="btn btn-sm btn-danger" onclick="cancelRecurring(${r.id})">Cancel</button>` : '--'}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`;
+      } catch (err) {
+        container.innerHTML = `<div class="empty-state">${err.message}</div>`;
+      }
+    }
+
+    async function cancelRecurring(id) {
+      try {
+        await api(`/api/recurring-billing/${id}/cancel`, 'POST');
+        loadRecurring();
+      } catch (err) { alert(err.message); }
+    }
+
+    async function loadPayouts() {
+      const container = document.getElementById('payoutsTab');
+      try {
+        const rows = await api('/api/vendor/payouts');
+        if (!rows.length) { container.innerHTML = '<div class="empty-state">No payouts</div>'; return; }
+        container.innerHTML = `
+          <table>
+          <thead><tr><th>ID</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            ${rows.map(p => `
+              <tr>
+                <td>${p.id}</td>
+                <td>${Number(p.amount).toLocaleString()}</td>
+                <td>${p.method}</td>
+                <td>${statusBadge(p.status)}</td>
+                <td>${new Date(p.created_at).toLocaleDateString()}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>`;
+      } catch (err) {
+        container.innerHTML = `<div class="empty-state">${err.message}</div>`;
+      }
+    }
+
+    function showTab(tab) {
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      ['walletTab', 'paymentsTab', 'invoicesTab', 'recurringTab', 'payoutsTab'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
+      });
+      const map = { wallet: 'walletTab', payments: 'paymentsTab', invoices: 'invoicesTab', recurring: 'recurringTab', payouts: 'payoutsTab' };
+      document.getElementById(map[tab]).style.display = 'block';
+      if (tab === 'wallet') loadWalletTransactions();
+      else if (tab === 'payments') loadPaymentHistory();
+      else if (tab === 'invoices') loadInvoices();
+      else if (tab === 'recurring') loadRecurring();
+      else if (tab === 'payouts') loadPayouts();
+    }
+
+    async function init() {
+      populateCurrencies();
+      await loadWallet();
+      await loadPaymentMethods();
+      await loadWalletTransactions();
+    }
+
+    init();
+  </script>
+</body>
+</html>

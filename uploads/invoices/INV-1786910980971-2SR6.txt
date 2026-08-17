@@ -1,0 +1,11 @@
+=== ADNAZO INVOICE ===
+Order: ADN-1786910980970-NEGIE
+Date: 2026-08-16T20:09:40.971Z
+--- Items ---
+Sec x1 @ 80 = 80
+--- Tax Summary ---
+Subtotal: 80
+Tax (20%): 16
+Shipping: 25
+Discount: -0
+TOTAL: 121

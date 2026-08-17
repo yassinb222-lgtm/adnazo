@@ -1,0 +1,35 @@
+# Production image must not contain secrets, local data, or build leftovers.
+# Dockerfiles use COPY . . — this file is the build-context allow/deny list.
+
+.git
+.gitignore
+.cursor
+.vscode
+
+# Secrets and local env files (keep only committed non-secret templates)
+.env
+.env.*
+.env.jwt
+.env.production
+!.env.example
+!.env.production.template
+
+# Local databases and SQLite sidecars
+*.db
+*.db-wal
+*.db-shm
+adsmarket.db
+data
+
+# Runtime artifacts
+uploads
+backups
+logs
+*.log
+coverage
+test
+node_modules
+
+# TLS material belongs on the nginx volume, not in the app image
+*.pem
+nginx/ssl

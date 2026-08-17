@@ -1,0 +1,7 @@
+-- Migration: add_featured_to_ads
+-- Adds featured column to ads table
+
+ALTER TABLE ads ADD COLUMN IF NOT EXISTS featured INTEGER DEFAULT 0;
+
+-- Create index for better query performance
+CREATE INDEX IF NOT EXISTS idx_ads_featured ON ads(featured);

@@ -1,0 +1,372 @@
+{
+  "verified_at": "2026-08-13T21:00:36.902Z",
+  "phase": "16.6",
+  "domain_url": "https://adnazo.com",
+  "api_base": "http://127.0.0.1:31181",
+  "dns": {
+    "domain": "adnazo.com",
+    "apex": {
+      "host": "adnazo.com",
+      "a": [],
+      "aaaa": [],
+      "cname": null,
+      "errors": [
+        "A: ECONNREFUSED",
+        "AAAA: ECONNREFUSED",
+        "CNAME: ECONNREFUSED"
+      ],
+      "resolved": false
+    },
+    "www": {
+      "host": "www.adnazo.com",
+      "a": [],
+      "aaaa": [],
+      "cname": null,
+      "errors": [
+        "A: ECONNREFUSED",
+        "AAAA: ECONNREFUSED",
+        "CNAME: ECONNREFUSED"
+      ],
+      "resolved": false
+    },
+    "propagation": {
+      "apex_resolved": false,
+      "www_resolved": false,
+      "same_ip": false
+    },
+    "healthz_status": 404,
+    "placeholder_detected": true,
+    "app_deployed": false,
+    "passed": false
+  },
+  "secrets": {
+    "ok": false,
+    "errors": [
+      "STRIPE_SECRET_KEY is missing or placeholder — deployment blocked",
+      "STRIPE_WEBHOOK_SECRET is missing or placeholder — deployment blocked",
+      "R2_ACCOUNT_ID is missing or placeholder — deployment blocked",
+      "R2_ACCESS_KEY_ID is missing or placeholder — deployment blocked",
+      "R2_SECRET_ACCESS_KEY is missing or placeholder — deployment blocked"
+    ],
+    "warnings": [
+      "SMTP_USER not configured — transactional email disabled",
+      "SMTP_PASS not configured — transactional email disabled",
+      "REDIS_PASSWORD not configured — using compose default redis://redis:6379"
+    ],
+    "variables": {
+      "JWT_SECRET": {
+        "configured": true,
+        "placeholder": false,
+        "masked": "[SET — 49 chars]",
+        "required": true
+      },
+      "ALLOWED_ORIGINS": {
+        "configured": true,
+        "placeholder": false,
+        "masked": "http://localhost:3000",
+        "required": true
+      },
+      "STRIPE_SECRET_KEY": {
+        "configured": false,
+        "placeholder": true,
+        "masked": "[SET — 23 chars]",
+        "required": true
+      },
+      "STRIPE_WEBHOOK_SECRET": {
+        "configured": false,
+        "placeholder": true,
+        "masked": "[SET — 25 chars]",
+        "required": true
+      },
+      "R2_ACCOUNT_ID": {
+        "configured": false,
+        "placeholder": true,
+        "masked": "your_r2_account_id",
+        "required": true
+      },
+      "R2_ACCESS_KEY_ID": {
+        "configured": false,
+        "placeholder": true,
+        "masked": "[SET — 21 chars]",
+        "required": true
+      },
+      "R2_SECRET_ACCESS_KEY": {
+        "configured": false,
+        "placeholder": true,
+        "masked": "[SET — 25 chars]",
+        "required": true
+      },
+      "R2_BUCKET_NAME": {
+        "configured": true,
+        "placeholder": false,
+        "masked": "adnazo-media",
+        "required": true
+      },
+      "SMTP_HOST": {
+        "configured": true,
+        "placeholder": false,
+        "masked": "smtp.example.com",
+        "required": false
+      },
+      "SMTP_USER": {
+        "configured": false,
+        "placeholder": true,
+        "masked": "your_smtp_user",
+        "required": false
+      },
+      "SMTP_PASS": {
+        "configured": false,
+        "placeholder": true,
+        "masked": "[SET — 18 chars]",
+        "required": false
+      },
+      "REDIS_URL": {
+        "configured": true,
+        "placeholder": false,
+        "masked": "redis://127.0.0.1:6379",
+        "required": false
+      },
+      "REDIS_PASSWORD": {
+        "configured": false,
+        "placeholder": true,
+        "masked": "(not set)",
+        "required": false
+      },
+      "R2_PUBLIC_URL": {
+        "configured": true,
+        "placeholder": false,
+        "masked": "https://cdn.adnazo.com",
+        "required": false
+      },
+      "SENTRY_DSN": {
+        "configured": false,
+        "placeholder": true,
+        "masked": "(not set)",
+        "required": false
+      }
+    },
+    "required_count": 8,
+    "configured_count": 3,
+    "env_file": ".env.production",
+    "passed": false,
+    "deployment_ready": false
+  },
+  "ssl": {
+    "https_enabled": true,
+    "tls_protocol": "TLSv1.3",
+    "tls_12_plus": true,
+    "certificate": {
+      "ok": true,
+      "subject": "adnazo.com",
+      "issuer": "GoDaddy.com",
+      "valid_from": "Aug 13 16:07:35 2026 GMT",
+      "valid_to": "Feb 27 16:07:35 2027 GMT",
+      "days_until_expiry": 197,
+      "protocol": "TLSv1.3",
+      "expired": false,
+      "expiring_soon": false
+    },
+    "http_to_https_redirect": false,
+    "hsts_enabled": true,
+    "hsts_header": "max-age=63072000; includeSubDomains; preload",
+    "cert_expiry_monitoring": true,
+    "passed": false
+  },
+  "nginx": {
+    "config_path": "C:\\Users\\albor\\OneDrive\\Desktop\\vscod\\nginx\\conf.d\\production.conf",
+    "checks": {
+      "reverse_proxy": true,
+      "compression": true,
+      "static_caching": true,
+      "security_headers": true,
+      "rate_limiting": true,
+      "http_redirect": true,
+      "tls_block": true,
+      "nginx_in_compose": true,
+      "ssl_volume": true
+    },
+    "passed": true
+  },
+  "storage": {
+    "provider": "local",
+    "config": {
+      "ok": true,
+      "provider": "local",
+      "errors": [],
+      "warnings": [
+        "STORAGE_PROVIDER=local — use R2 in production for scalable media"
+      ],
+      "configured": false
+    },
+    "probe": {
+      "reachable": false,
+      "reason": "skipped"
+    },
+    "passed": true
+  },
+  "payments": {
+    "stripe_configured": true,
+    "webhook_route_mounted": true,
+    "webhook_signature_valid": true,
+    "webhook_rejects_unsigned": true,
+    "sandbox_payment": {
+      "status": 401,
+      "passed": false
+    },
+    "refund_route": {
+      "path": "POST /api/payments/refund",
+      "passed": true
+    },
+    "passed": false
+  },
+  "monitoring": {
+    "healthz": {
+      "status": 200,
+      "passed": true
+    },
+    "ready": {
+      "status": 200,
+      "passed": true
+    },
+    "metrics": {
+      "status": 404,
+      "passed": false
+    },
+    "prometheus_config": true,
+    "grafana_config": true,
+    "alerts_config": true,
+    "passed": true
+  },
+  "smoke": {
+    "pages": [
+      {
+        "name": "Home",
+        "path": "/",
+        "expect": [
+          200
+        ],
+        "status": 200,
+        "passed": true
+      },
+      {
+        "name": "Search API",
+        "path": "/api/search?q=test",
+        "expect": [
+          200
+        ],
+        "status": 500,
+        "passed": false
+      },
+      {
+        "name": "Ads API",
+        "path": "/api/ads",
+        "expect": [
+          200
+        ],
+        "status": 500,
+        "passed": false
+      },
+      {
+        "name": "Stores API",
+        "path": "/api/stores",
+        "expect": [
+          200
+        ],
+        "status": 200,
+        "passed": true
+      },
+      {
+        "name": "AI Assistant",
+        "path": "/api/assistant/health",
+        "expect": [
+          200,
+          404
+        ],
+        "status": 404,
+        "passed": true
+      },
+      {
+        "name": "Chat health",
+        "path": "/api/chat/health",
+        "expect": [
+          200,
+          404
+        ],
+        "status": 404,
+        "passed": true
+      }
+    ],
+    "auth_flow": {
+      "registration": false,
+      "login": false,
+      "cart": false,
+      "checkout": false
+    },
+    "passed_count": 4,
+    "total": 6,
+    "passed": false
+  },
+  "security": {
+    "security_score": 99,
+    "csp": true,
+    "csrf_review": false,
+    "xss_protection": true,
+    "rate_limits": {
+      "app": true,
+      "nginx": true
+    },
+    "secrets_exposure": [
+      {
+        "path": "/.env",
+        "status": 404,
+        "blocked": true
+      },
+      {
+        "path": "/server.js",
+        "status": 404,
+        "blocked": true
+      },
+      {
+        "path": "/db.js",
+        "status": 404,
+        "blocked": true
+      }
+    ],
+    "open_ports_note": "Validate host firewall: only 80/443 public; 3000/6379/9090 internal",
+    "passed": true
+  },
+  "certification": {
+    "launch_readiness_score": 84,
+    "section_results": {
+      "dns": false,
+      "secrets": false,
+      "ssl": false,
+      "nginx": true,
+      "storage": true,
+      "payments": false,
+      "monitoring": true,
+      "smoke": false,
+      "security": true
+    },
+    "blockers": [
+      "DNS: domain not serving Adnazo application",
+      "Secrets: production placeholders or missing required values",
+      "SSL/TLS: HTTPS redirect, HSTS, or certificate validation failed",
+      "DNS: apex/www records or propagation incomplete"
+    ],
+    "remaining_critical": [
+      "CF-02 — DNS cutover to production server",
+      "CF-03 — Inject production secrets on deployment host",
+      "CF-13 — TLS certificates and HSTS on live domain"
+    ],
+    "remaining_high": [
+      "SMTP credentials not configured for transactional email",
+      "Webhook replay store still in-memory (Redis migration)",
+      "Live staging load test not executed"
+    ],
+    "app_stack_ready": false,
+    "status": "CONDITIONAL GO",
+    "certified": false,
+    "tier_completion_pct": 44
+  }
+}

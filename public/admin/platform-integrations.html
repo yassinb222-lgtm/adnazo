@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adnazo — Platform integration status</title>
+  <link rel="stylesheet" href="/public/admin/admin.css">
+</head>
+<body>
+  <header>
+    <h1>Platform integration status</h1>
+    <p>Meta and Google preparation only — no live API connections</p>
+    <nav>
+      <a href="/admin/integrations">Status</a>
+      <a href="/admin/integrations/credentials">Credentials</a>
+      <a href="/admin/integrations/diagnostics">Diagnostics</a>
+    </nav>
+  </header>
+  <main>
+    <div class="auth">
+      <label>Admin JWT: </label>
+      <input type="password" id="token" placeholder="Paste admin token">
+      <button type="button" onclick="load()">Load status</button>
+      <p class="note">Shows configured / missing / invalid from environment variables. Does not call Meta or Google.</p>
+    </div>
+    <p id="error" class="err"></p>
+    <section>
+      <h2>Providers</h2>
+      <div class="grid" id="providers"></div>
+    </section>
+    <section>
+      <h2>Fields</h2>
+      <table>
+        <thead><tr><th>Provider</th><th>Field</th><th>Status</th><th>Env key</th><th>Value</th></tr></thead>
+        <tbody id="fields"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="/public/admin/admin.js"></script>
+  <script>
+    async function load() {
+      document.getElementById("error").textContent = "";
+      try {
+        const data = await AdnazoAdmin.apiGet("/api/admin/integrations/status");
+        const providers = Object.values(data.providers || {});
+        document.getElementById("providers").innerHTML = providers.map((p) =>
+          '<div class="card"><h3>' + p.label + '</h3><div class="val">' + AdnazoAdmin.badge(p.status) + '</div><p class="note">' + p.note + "</p></div>"
+        ).join("");
+        document.getElementById("fields").innerHTML = providers.flatMap((p) =>
+          (p.fields || []).map((f) =>
+            "<tr><td>" + p.label + "</td><td>" + f.label + "</td><td>" + AdnazoAdmin.badge(f.status) + "</td><td>" + f.env_key_used + "</td><td>" + (f.masked_value || "—") + "</td></tr>"
+          )
+        ).join("");
+      } catch (err) {
+        document.getElementById("error").textContent = err.message;
+      }
+    }
+  </script>
+</body>
+</html>

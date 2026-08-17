@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Discover Ads — Mobile</title>
+  <style>
+    :root {
+      --brand: #1877F2;
+      --brand-dark: #0f4fa8;
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #101828;
+      --muted: #667085;
+      --border: #e4e7ec;
+      --accent: #12b76a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      padding-bottom: 64px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+      color: #fff;
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    .screen { display: none; padding: 16px; }
+    .screen.active { display: block; }
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      z-index: 20;
+    }
+    .tabbar button {
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 12px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tabbar button.active { color: var(--brand); }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      margin-bottom: 10px;
+      background: #fff;
+      color: var(--text);
+    }
+    button.primary {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+    }
+    button.primary.secondary { background: var(--accent); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 15px; }
+    .meta { font-size: 12px; color: var(--muted); margin: 2px 0; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: #eef4ff;
+      color: var(--brand-dark);
+      margin-right: 6px;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 30px 0; }
+    .error { color: #d92d20; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Discover Ads</h1>
+  </header>
+
+  <!-- Screen 1: Discover (faceted search) -->
+  <div class="screen active" id="screen-discover">
+    <input id="d-keyword" type="text" placeholder="Keyword (e.g. black jacket)" />
+    <input id="d-country" type="text" placeholder="Country" />
+    <input id="d-city" type="text" placeholder="City" />
+    <select id="d-platform"><option value="">All platforms</option></select>
+    <select id="d-category"><option value="">All categories</option></select>
+    <select id="d-gender">
+      <option value="">All genders</option>
+      <option value="men">Men</option>
+      <option value="women">Women</option>
+      <option value="kids">Kids</option>
+    </select>
+    <button class="primary" id="d-search">Search</button>
+    <div id="d-results"></div>
+  </div>
+
+  <!-- Screen 2: Recover (natural language) -->
+  <div class="screen" id="screen-recover">
+    <textarea id="r-query" rows="3" placeholder="I saw a men's black jacket ad in Nador on Facebook last week…"></textarea>
+    <button class="primary secondary" id="r-find">Find it</button>
+    <div id="r-results"></div>
+  </div>
+
+  <!-- Screen 3: Results (shared result list) -->
+  <div class="screen" id="screen-results">
+    <div id="s-results"></div>
+  </div>
+
+  <nav class="tabbar">
+    <button class="active" data-screen="discover">Discover</button>
+    <button data-screen="recover">Recover</button>
+    <button data-screen="results">Results</button>
+  </nav>
+
+  <script>
+    (function () {
+      const API = '/api/discovery';
+      const $ = (id) => document.getElementById(id);
+      let lastResults = [];
+
+      function showScreen(name) {
+        document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+        $('screen-' + name).classList.add('active');
+        document.querySelectorAll('.tabbar button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.screen === name);
+        });
+      }
+
+      document.querySelectorAll('.tabbar button').forEach((b) => {
+        b.addEventListener('click', () => showScreen(b.dataset.screen));
+      });
+
+      function escapeHtml(s) {
+        const m = { '&': '\u0026amp;', '<': '\u0026lt;', '>': '\u0026gt;', '"': '\u0026quot;', "'": '\u002639;' };
+        return String(s).replace(/[&<>"']/g, (c) => m[c]);
+      }
+
+      function renderResults(container, rows, ranked) {
+        if (!rows || !rows.length) {
+          container.innerHTML = '<div class="empty">No results.</div>';
+          return;
+        }
+        container.innerHTML = rows.map((entry) => {
+          const ad = entry.ad || entry;
+          const score = typeof entry.score === 'number' ? ` · <span class="badge">score ${entry.score}</span>` : '';
+          return `
+            <div class="card">
+              <h3>${escapeHtml(ad.ad_title || ad.title || 'Advertisement')}</h3>
+              <div class="meta">${escapeHtml(ad.advertiser_name || '')} · ${escapeHtml(ad.city || '')} · ${escapeHtml(ad.source_platform || '')}${score}</div>
+            </div>`;
+        }).join('');
+      }
+
+      async function getJson(url, opts) {
+        const res = await fetch(url, opts);
+        return res.json();
+      }
+
+      // Populate facets
+      (async function loadFacets() {
+        try {
+          const [p, c] = await Promise.all([
+            getJson(`${API}/platforms`),
+            getJson(`${API}/categories`)
+          ]);
+          const plat = $('d-platform');
+          (p.platforms || []).forEach((x) => {
+            const key = x.source_key || x.platform;
+            const opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = x.display_name || key;
+            plat.appendChild(opt);
+          });
+          const cat = $('d-category');
+          (c.categories || []).forEach((x) => {
+            if (!x.category) return;
+            const opt = document.createElement('option');
+            opt.value = x.category;
+            opt.textContent = `${x.category} (${x.count})`;
+            cat.appendChild(opt);
+          });
+        } catch (e) { /* facets non-critical */ }
+      })();
+
+      $('d-search').addEventListener('click', async () => {
+        const qs = new URLSearchParams();
+        const fields = { keyword: 'd-keyword', country: 'd-country', city: 'd-city', platform: 'd-platform', category: 'd-category', gender: 'd-gender' };
+        for (const [k, id] of Object.entries(fields)) {
+          const v = $(id).value.trim();
+          if (v) qs.set(k, v);
+        }
+        try {
+          const res = await getJson(`${API}/search?${qs.toString()}`);
+          lastResults = res.rows || [];
+          renderResults($('d-results'), lastResults, false);
+          renderResults($('s-results'), lastResults, false);
+        } catch (e) {
+          $('d-results').innerHTML = '<div class="error">Search failed.</div>';
+        }
+      });
+
+      $('r-find').addEventListener('click', async () => {
+        const q = $('r-query').value.trim();
+        if (!q) return;
+        try {
+          const res = await getJson(`${API}/recover`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: q })
+          });
+          lastResults = res.results || [];
+          renderResults($('r-results'), lastResults, true);
+          renderResults($('s-results'), lastResults, true);
+        } catch (e) {
+          $('r-results').innerHTML = '<div class="error">Recovery failed.</div>';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

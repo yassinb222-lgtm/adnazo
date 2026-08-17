@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البحث المتقدم - سوق الإعلانات</title>
+    <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+    <style>
+        .search-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .search-header { background:var(--bg-card,var(--surface,#fff)); padding: 30px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        .search-input { flex: 1; padding: 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px; }
+        .search-input:focus { outline: none; border-color: #2196f3; }
+        .search-btn { padding: 15px 30px; background: #2196f3; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+        .search-btn:hover { background: #1976d2; }
+        .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+        .filter-group { display: flex; flex-direction: column; }
+        .filter-group label { font-weight: bold; margin-bottom: 5px; color: #333; }
+        .filter-group select, .filter-group input { padding: 10px; border:1px solid var(--border-color); border-radius: 6px; }
+        .suggestions { background:var(--bg-card,var(--surface,#fff)); border: 1px solid #e0e0e0; border-radius: 8px; margin-top: 5px; max-height: 300px; overflow-y: auto; }
+        .suggestion-item { padding: 12px; cursor: pointer; border-bottom: 1px solid #f0f0f0; }
+        .suggestion-item:hover { background: #f5f5f5; }
+        .suggestion-type { font-size: 12px; color: #999; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e0e0e0; }
+        .tab { padding: 12px 24px; cursor: pointer; border-bottom: 3px solid transparent; }
+        .tab.active { border-bottom-color: #2196f3; color: #2196f3; font-weight: bold; }
+        .results-section { background:var(--bg-card,var(--surface,#fff)); padding: 25px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .result-card { border: 1px solid #e0e0e0; border-radius: 8px; padding: 15px; }
+        .result-title { font-size: 18px; font-weight: bold; color: #333; margin-bottom: 10px; }
+        .result-meta { font-size: 14px; color: #666; margin-bottom: 5px; }
+        .result-type { display: inline-block; background: #e3f2fd; color: #1976d2; padding: 4px 12px; border-radius: 12px; font-size: 12px; margin-bottom: 10px; }
+        .loading { text-align: center; padding: 40px; color: #999; }
+        .no-results { text-align: center; padding: 40px; color: #999; }
+        .sort-box { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .sort-box select { padding: 8px; border:1px solid var(--border-color); border-radius: 6px; }
+        .trending-section { background:var(--bg-card,var(--surface,#fff)); padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        .trending-item { padding: 10px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+        .trending-item:hover { background: #f5f5f5; }
+        .stats { display: flex; gap: 15px; margin-bottom: 20px; }
+        .stat-badge { background: #f5f5f5; padding: 8px 16px; border-radius: 20px; font-size: 14px; }
+    </style>
+</head>
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+    <div class="search-container">
+        <div class="search-header">
+            <h1>البحث المتقدم</h1>
+            <p>ابحث عن الإعلانات والمنتجات والعلامات التجارية والشركات</p>
+            
+            <div class="search-box">
+                <input type="text" id="searchInput" class="search-input" placeholder="ابحث هنا..." autocomplete="off">
+                <button class="search-btn" onclick="performSearch()">بحث</button>
+            </div>
+            
+            <div class="suggestions" id="suggestions" style="display:none;"></div>
+            
+            <div class="filters">
+                <div class="filter-group">
+                    <label>الدولة</label>
+                    <select id="countryFilter">
+                        <option value="">الكل</option>
+                        <option value="Morocco">المغرب</option>
+                        <option value="Spain">إسبانيا</option>
+                        <option value="France">فرنسا</option>
+                        <option value="Belgium">بلجيكا</option>
+                        <option value="Netherlands">هولندا</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>الفئة</label>
+                    <select id="categoryFilter">
+                        <option value="">الكل</option>
+                        <option value="Technology">التكنولوجيا</option>
+                        <option value="Fashion">الأزياء</option>
+                        <option value="Food">الطعام</option>
+                        <option value="Travel">السفر</option>
+                        <option value="Finance">المالية</option>
+                        <option value="Healthcare">الرعاية الصحية</option>
+                        <option value="Education">التعليم</option>
+                        <option value="Real Estate">العقارات</option>
+                        <option value="Automotive">السيارات</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>المنصة</label>
+                    <select id="platformFilter">
+                        <option value="">الكل</option>
+                        <option value="Facebook">Facebook</option>
+                        <option value="Instagram">Instagram</option>
+                        <option value="TikTok">TikTok</option>
+                        <option value="YouTube">YouTube</option>
+                        <option value="Snapchat">Snapchat</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>نوع الإعلان</label>
+                    <select id="adTypeFilter">
+                        <option value="">الكل</option>
+                        <option value="banner">بانر</option>
+                        <option value="video">فيديو</option>
+                        <option value="native">مدمج</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>الجنس المستهدف</label>
+                    <select id="genderFilter">
+                        <option value="">الكل</option>
+                        <option value="male">ذكور</option>
+                        <option value="female">إناث</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>ترتيب حسب</label>
+                    <select id="sortBy" onchange="performSearch()">
+                        <option value="recent">الأحدث</option>
+                        <option value="views">الأكثر مشاهدة</option>
+                        <option value="clicks">الأكثر نقراً</option>
+                        <option value="favorites">الأكثر تفضيلاً</option>
+                        <option value="az">أ-ي</option>
+                        <option value="za">ي-أ</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="trending-section">
+            <h3>عمليات البحث الشائعة</h3>
+            <div id="trendingList"></div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('all', this)">الكل</div>
+            <div class="tab" onclick="switchTab('ads', this)">الإعلانات</div>
+            <div class="tab" onclick="switchTab('products', this)">المنتجات</div>
+            <div class="tab" onclick="switchTab('brands', this)">العلامات التجارية</div>
+            <div class="tab" onclick="switchTab('companies', this)">الشركات</div>
+        </div>
+        
+        <div class="stats" id="resultsStats"></div>
+        
+        <div id="resultsContainer"></div>
+    </div>
+    
+    <script>
+        let currentTab = 'all';
+        let searchTimeout = null;
+        
+        // Load trending searches on page load
+        loadTrending();
+        
+        // Autocomplete suggestions
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                loadSuggestions(e.target.value);
+            }, 300);
+        });
+        
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+        
+        async function loadSuggestions(query) {
+            if (query.length < 2) {
+                document.getElementById('suggestions').style.display = 'none';
+                return;
+            }
+            
+            try {
+                const res = await fetch(`/api/search/suggestions?q=${encodeURIComponent(query)}&limit=10`);
+                const suggestions = await res.json();
+                
+                if (suggestions.length > 0) {
+                    const container = document.getElementById('suggestions');
+                    container.innerHTML = suggestions.map(s => `
+                        <div class="suggestion-item" onclick="selectSuggestion('${s.text}', '${s.type}')">
+                            <div>${s.text}</div>
+                            <div class="suggestion-type">${s.type === 'ad' ? 'إعلان' : s.type === 'product' ? 'منتج' : s.type === 'brand' ? 'علامة تجارية' : 'شركة'}</div>
+                        </div>
+                    `).join('');
+                    container.style.display = 'block';
+                } else {
+                    document.getElementById('suggestions').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Failed to load suggestions:', error);
+            }
+        }
+        
+        function selectSuggestion(text, type) {
+            searchInput.value = text;
+            document.getElementById('suggestions').style.display = 'none';
+            currentTab = type === 'ad' ? 'ads' : type === 'product' ? 'products' : type === 'brand' ? 'brands' : 'companies';
+            updateTabs();
+            performSearch();
+        }
+        
+        async function loadTrending() {
+            try {
+                const res = await fetch('/api/search/trending');
+                const trending = await res.json();
+                
+                const container = document.getElementById('trendingList');
+                container.innerHTML = trending.map(item => `
+                    <div class="trending-item" onclick="searchTrending('${item.title || item.name}')">
+                        <span>${item.title || item.name}</span>
+                        <span style="color: #999; font-size: 12px;"> - ${item.views} مشاهدة</span>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Failed to load trending:', error);
+            }
+        }
+        
+        function searchTrending(term) {
+            searchInput.value = term;
+            performSearch();
+        }
+        
+        function switchTab(tab, element) {
+            currentTab = tab;
+            updateTabs();
+            performSearch();
+        }
+        
+        function updateTabs() {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        function getFilters() {
+            return {
+                country: document.getElementById('countryFilter').value,
+                category: document.getElementById('categoryFilter').value,
+                platform: document.getElementById('platformFilter').value,
+                gender_target: document.getElementById('genderFilter').value
+            };
+        }
+        
+        function getSortOrder() {
+            const sortBy = document.getElementById('sortBy').value;
+            switch(sortBy) {
+                case 'views': return 'views DESC';
+                case 'clicks': return 'clicks DESC';
+                case 'favorites': return 'favorites DESC';
+                case 'az': return 'title ASC';
+                case 'za': return 'title DESC';
+                default: return 'created_at DESC';
+            }
+        }
+        
+        async function performSearch() {
+            const query = searchInput.value;
+            const filters = getFilters();
+            const sortOrder = getSortOrder();
+            
+            document.getElementById('suggestions').style.display = 'none';
+            
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = '<div class="loading">جاري البحث...</div>';
+            
+            try {
+                const params = new URLSearchParams({
+                    q: query,
+                    type: currentTab,
+                    ...filters
+                });
+                
+                const res = await fetch(`/api/search?${params}`);
+                const data = await res.json();
+                
+                displayResults(data);
+            } catch (error) {
+                console.error('Search failed:', error);
+                container.innerHTML = '<div class="no-results">حدث خطأ أثناء البحث</div>';
+            }
+        }
+        
+        function displayResults(data) {
+            const container = document.getElementById('resultsContainer');
+            const stats = document.getElementById('resultsStats');
+            
+            // Show stats
+            stats.innerHTML = `
+                <div class="stat-badge">إجمالي النتائج: ${data.total}</div>
+                ${data.results.ads.length > 0 ? `<div class="stat-badge">إعلانات: ${data.results.ads.length}</div>` : ''}
+                ${data.results.products.length > 0 ? `<div class="stat-badge">منتجات: ${data.results.products.length}</div>` : ''}
+                ${data.results.brands.length > 0 ? `<div class="stat-badge">علامات تجارية: ${data.results.brands.length}</div>` : ''}
+                ${data.results.companies.length > 0 ? `<div class="stat-badge">شركات: ${data.results.companies.length}</div>` : ''}
+            `;
+            
+            let html = '';
+            
+            // Ads results
+            if (data.results.ads.length > 0 && (currentTab === 'all' || currentTab === 'ads')) {
+                html += `
+                    <div class="results-section">
+                        <h2>الإعلانات (${data.results.ads.length})</h2>
+                        <div class="results-grid">
+                            ${data.results.ads.map(ad => `
+                                <div class="result-card">
+                                    <span class="result-type">إعلان</span>
+                                    <div class="result-title">${ad.title}</div>
+                                    <div class="result-meta">${ad.description?.substring(0, 100) || 'لا يوجد وصف'}...</div>
+                                    <div class="result-meta">📍 ${ad.city || ''}, ${ad.country || ''}</div>
+                                    <div class="result-meta">👁️ ${ad.views || 0} مشاهدة | 🖱️ ${ad.clicks || 0} نقرة | ❤️ ${ad.favorites || 0} مفضلة</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Products results
+            if (data.results.products.length > 0 && (currentTab === 'all' || currentTab === 'products')) {
+                html += `
+                    <div class="results-section">
+                        <h2>المنتجات (${data.results.products.length})</h2>
+                        <div class="results-grid">
+                            ${data.results.products.map(product => `
+                                <div class="result-card">
+                                    <span class="result-type">منتج</span>
+                                    <div class="result-title">${product.name}</div>
+                                    <div class="result-meta">${product.description?.substring(0, 100) || 'لا يوجد وصف'}...</div>
+                                    <div class="result-meta">💰 ${product.price || 0} ${product.currency || ''}</div>
+                                    <div class="result-meta">👁️ ${product.views || 0} مشاهدة | ❤️ ${product.favorites || 0} مفضلة</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Brands results
+            if (data.results.brands.length > 0 && (currentTab === 'all' || currentTab === 'brands')) {
+                html += `
+                    <div class="results-section">
+                        <h2>العلامات التجارية (${data.results.brands.length})</h2>
+                        <div class="results-grid">
+                            ${data.results.brands.map(brand => `
+                                <div class="result-card">
+                                    <span class="result-type">علامة تجارية</span>
+                                    <div class="result-title">${brand.name}</div>
+                                    <div class="result-meta">${brand.description?.substring(0, 100) || 'لا يوجد وصف'}...</div>
+                                    <div class="result-meta">📦 ${brand.product_count || 0} منتج</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Companies results
+            if (data.results.companies.length > 0 && (currentTab === 'all' || currentTab === 'companies')) {
+                html += `
+                    <div class="results-section">
+                        <h2>الشركات (${data.results.companies.length})</h2>
+                        <div class="results-grid">
+                            ${data.results.companies.map(company => `
+                                <div class="result-card">
+                                    <span class="result-type">شركة</span>
+                                    <div class="result-title">${company.company_name}</div>
+                                    <div class="result-meta">${company.description?.substring(0, 100) || 'لا يوجد وصف'}...</div>
+                                    <div class="result-meta">📍 ${company.city || ''}, ${company.country || ''}</div>
+                                    <div class="result-meta">⭐ ${company.reputation_score || 0} نقاط سمعة</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (data.total === 0) {
+                html = '<div class="no-results">لا توجد نتائج. حاول البحث بكلمات مختلفة.</div>';
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        // Close suggestions when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-box') && !e.target.closest('.suggestions')) {
+                document.getElementById('suggestions').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

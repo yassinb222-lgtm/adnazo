@@ -1,0 +1,288 @@
+{
+  "timestamp": "2026-08-17T17:31:41.862Z",
+  "total": 70,
+  "passed": 70,
+  "failed": 0,
+  "results": [
+    {
+      "name": "createStorageProvider returns LocalStorageProvider when STORAGE_PROVIDER=local",
+      "status": "PASS"
+    },
+    {
+      "name": "getStorageProvider returns singleton",
+      "status": "PASS"
+    },
+    {
+      "name": "resetStorageProvider clears singleton",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate MIME type (valid)",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate MIME type (invalid)",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate MIME type (empty)",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate extension (valid)",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate extension (blocked)",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate extension (not allowed)",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate MIME-extension match (valid)",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate MIME-extension match (mismatch)",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate file size (within limit)",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate file size (exceeds limit)",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate file size (zero)",
+      "status": "PASS"
+    },
+    {
+      "name": "Generate unique filename (with prefix)",
+      "status": "PASS"
+    },
+    {
+      "name": "Generate unique filename (without prefix)",
+      "status": "PASS"
+    },
+    {
+      "name": "Generate unique filenames are unique",
+      "status": "PASS"
+    },
+    {
+      "name": "Sanitize filename (path traversal)",
+      "status": "PASS"
+    },
+    {
+      "name": "Sanitize filename (null bytes)",
+      "status": "PASS"
+    },
+    {
+      "name": "Sanitize filename (dangerous chars)",
+      "status": "PASS"
+    },
+    {
+      "name": "Sanitize storage key (path traversal)",
+      "status": "PASS"
+    },
+    {
+      "name": "Sanitize storage key (leading slashes)",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate file (valid)",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate file (invalid MIME)",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate file (size too large)",
+      "status": "PASS"
+    },
+    {
+      "name": "Validate file (MIME-extension mismatch)",
+      "status": "PASS"
+    },
+    {
+      "name": "Blocked extensions list includes dangerous types",
+      "status": "PASS"
+    },
+    {
+      "name": "Allowed MIME types include common image types",
+      "status": "PASS"
+    },
+    {
+      "name": "getCacheControl for images",
+      "status": "PASS"
+    },
+    {
+      "name": "getCacheControl for videos",
+      "status": "PASS"
+    },
+    {
+      "name": "getCacheControl for ads category",
+      "status": "PASS"
+    },
+    {
+      "name": "getCacheControl for images category",
+      "status": "PASS"
+    },
+    {
+      "name": "getCdnUrl with public URL configured",
+      "status": "PASS"
+    },
+    {
+      "name": "getCdnUrl without public URL (local fallback)",
+      "status": "PASS"
+    },
+    {
+      "name": "getOptimizedImageUrl with parameters",
+      "status": "PASS"
+    },
+    {
+      "name": "getCacheHeaders returns proper headers",
+      "status": "PASS"
+    },
+    {
+      "name": "getStorageCacheControl returns cache control string",
+      "status": "PASS"
+    },
+    {
+      "name": "Migration utility exports required functions",
+      "status": "PASS"
+    },
+    {
+      "name": "getCategoryFromPath returns correct category",
+      "status": "PASS"
+    },
+    {
+      "name": "getMimeType returns correct MIME type",
+      "status": "PASS"
+    },
+    {
+      "name": "scanLocalUploads returns empty array for non-existent directory",
+      "status": "PASS"
+    },
+    {
+      "name": "Config has R2 settings",
+      "status": "PASS"
+    },
+    {
+      "name": "Config has CDN settings",
+      "status": "PASS"
+    },
+    {
+      "name": "Config has max upload size",
+      "status": "PASS"
+    },
+    {
+      "name": "Config has allowed media types",
+      "status": "PASS"
+    },
+    {
+      "name": "Upload file to local storage",
+      "status": "PASS"
+    },
+    {
+      "name": "Download file from local storage",
+      "status": "PASS"
+    },
+    {
+      "name": "File exists check (true)",
+      "status": "PASS"
+    },
+    {
+      "name": "File exists check (false)",
+      "status": "PASS"
+    },
+    {
+      "name": "StorageProvider is abstract (throws on unimplemented methods)",
+      "status": "PASS"
+    },
+    {
+      "name": "Get public URL",
+      "status": "PASS"
+    },
+    {
+      "name": "Get download URL",
+      "status": "PASS"
+    },
+    {
+      "name": "Get metadata",
+      "status": "PASS"
+    },
+    {
+      "name": "Delete file from local storage",
+      "status": "PASS"
+    },
+    {
+      "name": "Delete non-existent file returns false",
+      "status": "PASS"
+    },
+    {
+      "name": "Path traversal protection in upload",
+      "status": "PASS"
+    },
+    {
+      "name": "Upload with nested directory path",
+      "status": "PASS"
+    },
+    {
+      "name": "MediaService uses LocalStorageProvider by default",
+      "status": "PASS"
+    },
+    {
+      "name": "MediaService upload (valid file)",
+      "status": "PASS"
+    },
+    {
+      "name": "MediaService upload (invalid MIME type)",
+      "status": "PASS"
+    },
+    {
+      "name": "MediaService upload (file too large)",
+      "status": "PASS"
+    },
+    {
+      "name": "MediaService upload (path traversal attempt)",
+      "status": "PASS"
+    },
+    {
+      "name": "MediaService download",
+      "status": "PASS"
+    },
+    {
+      "name": "MediaService delete",
+      "status": "PASS"
+    },
+    {
+      "name": "MediaService exists (true)",
+      "status": "PASS"
+    },
+    {
+      "name": "MediaService exists (false)",
+      "status": "PASS"
+    },
+    {
+      "name": "MediaService getPublicUrl",
+      "status": "PASS"
+    },
+    {
+      "name": "MediaService getMetadata",
+      "status": "PASS"
+    },
+    {
+      "name": "MediaService uploadFromPath",
+      "status": "PASS"
+    },
+    {
+      "name": "MediaService generatePresignedUploadUrl (local fallback)",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ملف العلامة التجارية</title>
+  <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+  <style>
+    .profile-shell { display: grid; gap: 24px; }
+    .card { background:var(--bg-card,var(--surface,#fff)); border-radius: 20px; padding: 22px; box-shadow: 0 16px 36px rgba(15,23,42,.08); }
+    .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom: 16px; }
+    .profile-header { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .profile-logo { width: 80px; height: 80px; border-radius: 20px; background: linear-gradient(135deg, #635BFF, #60a5fa); display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 2rem; flex-shrink: 0; overflow: hidden; }
+    .profile-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-info { flex: 1; min-width: 200px; }
+    .profile-name { font-size: 1.5rem; font-weight: 800; color:var(--text-primary); }
+    .profile-meta { color: #425466; font-size: .9rem; margin-top: 4px; }
+    .profile-desc { color: #425466; font-size: .95rem; margin-top: 8px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 16px; }
+    .stat-card { background:var(--bg-secondary); border:1px solid var(--border-color); border-radius: 14px; padding: 14px; text-align: center; }
+    .stat-card .value { font-size: 1.4rem; font-weight: 800; color: #635BFF; }
+    .stat-card .label { font-size: .8rem; color: #425466; margin-top: 4px; }
+    .category-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .category-chip { background: #F4F3FF; color: #4338ca; padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+    .ads-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .ad-card { background:var(--bg-card,var(--surface,#fff)); border:1px solid var(--border-color); border-radius: 16px; overflow: hidden; transition: all .2s; cursor: pointer; }
+    .ad-card:hover { border-color: #635BFF; box-shadow: 0 8px 24px rgba(37,99,235,.12); transform: translateY(-2px); }
+    .ad-image { height: 140px; background: linear-gradient(135deg, #e0e7ff, #f0f4ff); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .ad-image img { width: 100%; height: 100%; object-fit: cover; }
+    .ad-image .no-image { color: #94a3b8; font-size: 2rem; }
+    .ad-body { padding: 14px; }
+    .ad-title { font-weight: 700; color:var(--text-primary); margin-bottom: 6px; }
+    .ad-meta { font-size: .8rem; color: #425466; }
+    .ad-stats { display: flex; gap: 12px; margin-top: 8px; font-size: .8rem; color: #425466; }
+    .follow-btn { padding: 10px 24px; border-radius: 12px; font-weight: 700; font-size: .95rem; border: none; cursor: pointer; transition: all .2s; }
+    .follow-btn.following { background: #fee2e2; color: #991b1b; }
+    .follow-btn.following:hover { background: #fecaca; }
+    .follow-btn.not-following { background: #635BFF; color: white; }
+    .follow-btn.not-following:hover { background: #5148E5; }
+    .empty-state { text-align: center; padding: 40px; color: #425466; }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: none; cursor: pointer; font-weight: 600; font-size: .85rem; transition: all .2s; }
+    .btn-secondary { background: #E5E7EB; color:var(--text-secondary); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    @media (max-width: 640px) {
+      .profile-header { flex-direction: column; text-align: center; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .ads-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="dashboard-page"><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-logo">ملف العلامة التجارية</div>
+        <p>إحصائيات، إعلانات، وفئات العلامة التجارية.</p>
+      </div>
+      <nav class="main-nav">
+        <a href="index.html">الرئيسية</a>
+        <a href="brand-directory.html">دليل العلامات</a>
+      </nav>
+    </header>
+
+    <main class="profile-shell">
+      <section class="card">
+        <div class="profile-header">
+          <div class="profile-logo" id="brandLogo"></div>
+          <div class="profile-info">
+            <div class="profile-name" id="brandName">...</div>
+            <div class="profile-meta" id="brandMeta"></div>
+            <div class="profile-desc" id="brandDesc"></div>
+          </div>
+          <button class="follow-btn" id="followBtn" onclick="toggleFollow()" style="display:none;">متابعة</button>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <div>
+            <h2>الفئات</h2>
+            <p class="section-description">فئات إعلانات هذه العلامة التجارية.</p>
+          </div>
+        </div>
+        <div class="category-chips" id="categoryChips"></div>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <div>
+            <h2>الإعلانات</h2>
+            <p class="section-description">جميع إعلانات هذه العلامة التجارية.</p>
+          </div>
+          <div class="pill" id="adsCount">0 إعلان</div>
+        </div>
+        <div class="ads-grid" id="adsGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    const urlParams = new URLSearchParams(window.location.search);
+    const brandId = urlParams.get('id');
+    if (!brandId) {
+      window.location.href = 'brand-directory.html';
+    }
+
+    let brandData = null;
+    let isFollowing = false;
+    let followerCount = 0;
+
+    async function loadBrand() {
+      const res = await fetch(`/api/brands/${brandId}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      if (!res.ok) {
+        alert('Brand not found');
+        window.location.href = 'brand-directory.html';
+        return;
+      }
+      brandData = await res.json();
+      renderProfile();
+      renderStats();
+      renderCategories();
+      renderAds();
+      if (token) {
+        loadFollowStatus();
+      }
+      loadFollowerCount();
+    }
+
+    function renderProfile() {
+      const brand = brandData.brand;
+      const logoEl = document.getElementById('brandLogo');
+      logoEl.innerHTML = brand.logo_url ? `<img src="${brand.logo_url}" alt="${brand.name}" />` : brand.name.charAt(0).toUpperCase();
+      document.getElementById('brandName').textContent = brand.name;
+      document.getElementById('brandMeta').textContent = [
+        brand.country ? `🌍 ${brand.country}` : '',
+        brand.website_url ? `<a href="${brand.website_url}" target="_blank" style="color:#635BFF;">🔗 الموقع</a>` : ''
+      ].filter(Boolean).join(' • ');
+      document.getElementById('brandDesc').textContent = brand.description || '';
+    }
+
+    function renderStats() {
+      const ads = brandData.ads || [];
+      const totalViews = ads.reduce((sum, ad) => sum + Number(ad.views || 0), 0);
+      const totalClicks = ads.reduce((sum, ad) => sum + Number(ad.clicks || 0), 0);
+      const totalFavorites = ads.reduce((sum, ad) => sum + Number(ad.favorites || 0), 0);
+      const totalShares = ads.reduce((sum, ad) => sum + Number(ad.shares || 0), 0);
+
+      const stats = [
+        ['إعلانات', ads.length],
+        ['متابعون', followerCount],
+        ['مشاهدات', totalViews],
+        ['نقرات', totalClicks],
+        ['مفضلة', totalFavorites],
+        ['مشاركات', totalShares]
+      ];
+      document.getElementById('statsGrid').innerHTML = stats.map(([label, value]) => `
+        <div class="stat-card">
+          <div class="value">${value}</div>
+          <div class="label">${label}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categoryChips');
+      const ads = brandData.ads || [];
+      const categoryMap = {};
+      ads.forEach(ad => {
+        const cat = ad.category || 'غير مصنف';
+        categoryMap[cat] = (categoryMap[cat] || 0) + 1;
+      });
+      const categories = Object.entries(categoryMap).map(([category, count]) => ({ category, count }));
+
+      if (!categories.length) {
+        container.innerHTML = '<span style="color:#425466;">لا توجد فئات بعد.</span>';
+        return;
+      }
+      container.innerHTML = categories.map(cat => `
+        <span class="category-chip">${cat.category} (${cat.count})</span>
+      `).join('');
+    }
+
+    function renderAds() {
+      const container = document.getElementById('adsGrid');
+      const ads = brandData.ads || [];
+      document.getElementById('adsCount').textContent = `${ads.length} إعلان`;
+
+      if (!ads.length) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <div class="icon">📢</div>
+            <p>لا توجد إعلانات لهذه العلامة التجارية بعد.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = ads.map(ad => {
+        const firstImage = (ad.image_url || '').split(',')[0];
+        return `
+          <div class="ad-card" onclick="window.location.href='details.html?id=${ad.id}'">
+            <div class="ad-image">
+              ${firstImage ? `<img src="${firstImage}" alt="${ad.title}" />` : '<span class="no-image">📷</span>'}
+            </div>
+            <div class="ad-body">
+              <div class="ad-title">${ad.title}</div>
+              <div class="ad-meta">${ad.category || ''} ${ad.city ? '• ' + ad.city : ''}</div>
+              <div class="ad-stats">
+                <span>👁 ${ad.views || 0}</span>
+                <span>❤️ ${ad.favorites || 0}</span>
+                <span>📤 ${ad.shares || 0}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadFollowerCount() {
+      const res = await fetch(`/api/brands/${brandId}/stats`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      if (!res.ok) return;
+      const data = await res.json();
+      followerCount = data.follower_count || 0;
+      renderStats();
+    }
+
+    async function loadFollowStatus() {
+      const res = await fetch(`/api/brands/${brandId}/follow/status`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) return;
+      const data = await res.json();
+      isFollowing = data.following;
+      renderFollowBtn();
+    }
+
+    function renderFollowBtn() {
+      const btn = document.getElementById('followBtn');
+      btn.style.display = 'inline-block';
+      btn.className = `follow-btn ${isFollowing ? 'following' : 'not-following'}`;
+      btn.textContent = isFollowing ? '✓ متابَع' : '+ متابعة';
+    }
+
+    async function toggleFollow() {
+      if (!token) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const method = isFollowing ? 'DELETE' : 'POST';
+      const res = await fetch(`/api/brands/${brandId}/follow`, {
+        method,
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      if (res.ok) {
+        isFollowing = !isFollowing;
+        renderFollowBtn();
+        loadBrand();
+      }
+    }
+
+    loadBrand();
+  </script>
+</body>
+</html>

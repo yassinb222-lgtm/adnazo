@@ -1,0 +1,11 @@
+CREATE TABLE system_logs (
+
+id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+level VARCHAR(50),
+
+message TEXT,
+
+created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+
+);

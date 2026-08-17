@@ -1,0 +1,24 @@
+# Prometheus scrape TEMPLATE for Adnazo production
+# Copy to monitoring/prometheus.yml after reviewing targets. DO NOT deploy blindly.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: adnazo-production
+
+rule_files:
+  - alert_rules.yml
+
+scrape_configs:
+  - job_name: adnazo-app
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['app:3000']
+
+  - job_name: adnazo-redis
+    static_configs:
+      - targets: ['redis:6379']
+
+  - job_name: nginx
+    static_configs:
+      - targets: ['nginx:80']

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خطط الاشتراك - سوق الإعلانات</title>
+    <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+    <style>
+        .plans-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .plans-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .plans-header h1 {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .plans-header p {
+            font-size: 1.1em;
+            color: #7f8c8d;
+        }
+        
+        #plans {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+        
+        .plan-card {
+            background:var(--bg-card,var(--surface,#fff));
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .plan-card.featured {
+            border-color: #3498db;
+            transform: scale(1.05);
+        }
+        
+        .plan-card.featured:hover {
+            transform: scale(1.05) translateY(-5px);
+        }
+        
+        .plan-card h2 {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .plan-card h3 {
+            text-align: center;
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        
+        .plan-card p {
+            color: #7f8c8d;
+            margin: 10px 0;
+        }
+        
+        .plan-card button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .plan-card button:hover {
+            background: #2980b9;
+        }
+        
+        .plans-footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px;
+            background: #ecf0f1;
+            border-radius: 8px;
+        }
+        
+        .plans-footer h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .plans-footer p {
+            color: #7f8c8d;
+            margin: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .plans-header h1 {
+                font-size: 2em;
+            }
+            
+            .plan-card.featured {
+                transform: none;
+            }
+            
+            .plan-card.featured:hover {
+                transform: translateY(-5px);
+            }
+        }
+    </style>
+</head>
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+    <div class="plans-container">
+        <div class="plans-header">
+            <h1>اختر خطتك المناسبة</h1>
+            <p>جميع الخطط تشمل الوصول إلى جميع الميزات الأساسية</p>
+        </div>
+        
+        <div id="plans">
+            <!-- Plans will be loaded here -->
+        </div>
+        
+        <div class="plans-footer">
+            <h3>هل لديك أسئلة؟</h3>
+            <p>تواصل معنا للحصول على مزيد من المعلومات حول الخطط والأسعار</p>
+        </div>
+    </div>
+
+    <script>
+        fetch("/api/plans")
+            .then(res => res.json())
+            .then(plans => {
+                document.getElementById("plans").innerHTML = plans.map(plan => `
+                    <div class="plan-card ${plan.name === 'Starter' ? 'featured' : ''}">
+                        <h2>${plan.name}</h2>
+                        <h3>${plan.price} MAD</h3>
+                        <p>إعلانات: ${plan.max_ads === -1 || plan.max_ads === 999999 || plan.max_ads === 1000 ? 'غير محدود' : plan.max_ads}</p>
+                        <p>صور: ${plan.max_images === -1 || plan.max_images === 999999 ? 'غير محدود' : plan.max_images}</p>
+                        <p>إعلانات مميزة: ${plan.featured_ads}</p>
+                        <button onclick="selectPlan('${plan.name}', ${plan.id})">
+                            ${plan.name === 'Free' ? 'ابدأ مجاناً' : 'اشترك الآن'}
+                        </button>
+                    </div>
+                `).join("");
+            });
+
+        function selectPlan(planName, planId) {
+            const token = localStorage.getItem('token');
+            
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            if (planName === 'Free') {
+                window.location.href = '/dashboard.html';
+                return;
+            }
+            
+            window.location.href = `/subscription.html?plan=${planId}`;
+        }
+    </script>
+</body>
+</html>

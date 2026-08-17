@@ -1,0 +1,23 @@
+/* Professional Footer Styles */
+.site-footer{background:var(--dark);color:white;margin-top:40px}
+.footer-newsletter{background:var(--primary);padding:32px 0}
+.newsletter-inner{display:flex;justify-content:space-between;align-items:center;gap:24px;max-width:1400px;margin:0 auto;padding:0 20px}
+.newsletter-inner h3{font-size:1.3rem;margin-bottom:4px}
+.newsletter-inner p{opacity:.9;font-size:.9rem}
+.newsletter-form{display:flex;gap:8px;flex:1;max-width:400px}
+.newsletter-input{flex:1;padding:10px 16px;border:none;border-radius:8px;font-size:.9rem;outline:none}
+.footer-main{padding:48px 0 32px}
+.footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:32px;max-width:1400px;margin:0 auto;padding:0 20px}
+.footer-col h4{font-size:1rem;margin-bottom:16px;color:white;font-weight:600}
+.footer-col a{display:block;color:#94a3b8;text-decoration:none;margin-bottom:10px;font-size:.9rem;transition:color .2s}
+.footer-col a:hover{color:white}
+.social-links{display:flex;gap:8px;flex-wrap:wrap}
+.social-link{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;background:rgba(255,255,255,.1);border-radius:8px;font-size:1.2rem;transition:background .2s}
+.social-link:hover{background:var(--primary)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.1);padding:20px 0}
+.footer-bottom-inner{display:flex;justify-content:space-between;align-items:center;max-width:1400px;margin:0 auto;padding:0 20px;font-size:.85rem;color:#94a3b8}
+.footer-lang{display:flex;gap:16px}
+.footer-lang a{color:#94a3b8;text-decoration:none;font-size:.85rem}
+.footer-lang a:hover{color:white}
+body.dark .site-footer{background:var(--bg-primary,#0A0F1C)}
+@media(max-width:768px){.newsletter-inner{flex-direction:column;text-align:center}.newsletter-form{max-width:100%}.footer-grid{grid-template-columns:repeat(2,1fr)}.footer-bottom-inner{flex-direction:column;gap:12px;text-align:center}}

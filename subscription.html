@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الاشتراكات - Adnazo</title>
+  <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+  <style>
+    .sub-page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+    .sub-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .sub-header h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    .sub-header p {
+      color: #888;
+      font-size: 1rem;
+    }
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    .plan-card {
+      background: var(--card-bg, #fff);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      border: 2px solid transparent;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+    }
+    .plan-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+    .plan-card.selected {
+      border-color: #e94560;
+      box-shadow: 0 8px 30px rgba(233,69,96,0.15);
+    }
+    .plan-card .plan-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .plan-card .plan-price {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #e94560;
+      margin-bottom: 0.25rem;
+    }
+    .plan-card .plan-price span {
+      font-size: 1rem;
+      font-weight: 400;
+      color: #888;
+    }
+    .plan-card .plan-desc {
+      color: #888;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .plan-card .plan-features {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1.5rem;
+      text-align: right;
+    }
+    .plan-card .plan-features li {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .plan-card .plan-features li:last-child {
+      border-bottom: none;
+    }
+    .plan-card .plan-features li .check {
+      color: #22c55e;
+      font-weight: 700;
+    }
+    .plan-card .plan-features li .x {
+      color: #ef4444;
+      font-weight: 700;
+    }
+    .plan-card .select-btn {
+      width: 100%;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #e94560;
+      color: #fff;
+      transition: background 0.2s;
+    }
+    .plan-card .select-btn:hover {
+      background: #d63851;
+    }
+    .plan-card .select-btn.current {
+      background: #22c55e;
+      cursor: default;
+    }
+    .plan-card .badge {
+      position: absolute;
+      top: -10px;
+      right: 50%;
+      transform: translateX(50%);
+      background: #e94560;
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .plan-card .badge.popular {
+      background: #f59e0b;
+    }
+    .compare-section {
+      margin-top: 3rem;
+    }
+    .compare-section h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card-bg, #fff);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .compare-table th, .compare-table td {
+      padding: 0.75rem 1rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .compare-table th {
+      background: rgba(0,0,0,0.03);
+      font-weight: 600;
+    }
+    .compare-table th:first-child, .compare-table td:first-child {
+      text-align: right;
+      font-weight: 500;
+    }
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+    .compare-table .yes {
+      color: #22c55e;
+      font-weight: 700;
+    }
+    .compare-table .no {
+      color: #ef4444;
+      font-weight: 700;
+    }
+    .compare-table .unlimited {
+      color: #e94560;
+      font-weight: 700;
+    }
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 50%;
+      transform: translateX(50%);
+      background: #1a1a2e;
+      color: #fff;
+      padding: 1rem 2rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      z-index: 1000;
+      display: none;
+      font-size: 0.9rem;
+    }
+    .toast.show {
+      display: block;
+      animation: slideUp 0.3s ease;
+    }
+    .checkout-status {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      display: none;
+    }
+    .checkout-status.show { display: block; }
+    .checkout-status.pending { background: #fef3c7; color: #92400e; }
+    .checkout-status.verifying { background: #dbeafe; color: #1e40af; }
+    .checkout-status.success { background: #dcfce7; color: #166534; }
+    .checkout-status.error { background: #fee2e2; color: #991b1b; }
+    .checkout-status.info { background: #f3f4f6; color: #374151; }
+    .select-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    @keyframes slideUp {
+      from { transform: translateX(50%) translateY(20px); opacity: 0; }
+      to { transform: translateX(50%) translateY(0); opacity: 1; }
+    }
+    @media (max-width: 600px) {
+      .plans-grid { grid-template-columns: 1fr; }
+      .compare-table { font-size: 0.8rem; }
+    }
+  </style>
+</head>
+
+<body class="home-page"><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-logo">Adnazo</div>
+        <p>سوق الإعلانات الرقمية لوسائل التواصل الاجتماعي في مكان واحد.</p>
+      </div>
+      <nav class="main-nav" aria-label="القائمة الرئيسية">
+        <a href="index.html">الرئيسية</a>
+        <a href="advertiser-dashboard.html">لوحة المعلن</a>
+        <a href="admin-dashboard.html">لوحة المدير</a>
+        <a href="brand-directory.html">العلامات</a>
+        <a href="market-intelligence.html">ذكاء السوق</a>
+        <a href="subscription.html" class="active">الاشتراكات</a>
+      </nav>
+      <button id="themeToggle" class="theme-toggle" aria-label="تبديل الوضع الداكن">🌙</button>
+    </header>
+
+    <div class="sub-page">
+      <div class="sub-header">
+        <h1>خطط الاشتراك</h1>
+        <p>اختر الخطة المناسبة لاحتياجاتك وابدأ في نشر إعلاناتك اليوم</p>
+      </div>
+
+      <div id="checkoutStatus" class="checkout-status" role="status" aria-live="polite"></div>
+
+      <div class="plans-grid" id="plansGrid">
+        <p style="text-align:center;color:#888;grid-column:1/-1;">جارٍ تحميل الخطط...</p>
+      </div>
+
+      <div class="compare-section">
+        <h2>مقارنة الميزات</h2>
+        <table class="compare-table" id="compareTable">
+          <thead>
+            <tr>
+              <th>الميزة</th>
+              <th>FREE</th>
+              <th>PRO</th>
+              <th>BUSINESS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>السعر الشهري</td><td>0 MAD</td><td>99 MAD</td><td>299 MAD</td></tr>
+            <tr><td>الحد الأقصى للإعلانات</td><td>5</td><td>100</td><td class="unlimited">غير محدود</td></tr>
+            <tr><td>إعلانات مميزة</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+            <tr><td>تحليلات متقدمة</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+            <tr><td>شارة مميزة</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
+            <tr><td>قائمة أولوية</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /**
+     * D2 Step 7 — Canonical D1 subscription checkout (frontend).
+     * PAID: POST /api/subscriptions/create → pending → POST /api/payments/verify → active
+     * FREE: POST /api/subscriptions/create → activateFreePlan (backend) → active
+     * Legacy POST /api/subscribe is NOT used.
+     */
+    const API_BASE = '';
+    const CHECKOUT_STATE = {
+      INITIAL: 'INITIAL',
+      CHECKOUT_CREATING: 'CHECKOUT_CREATING',
+      PENDING_PAYMENT: 'PENDING_PAYMENT',
+      VERIFYING: 'VERIFYING',
+      CHECKING_STATUS: 'CHECKING_STATUS',
+      ACTIVE: 'ACTIVE',
+      PAYMENT_FAILED: 'PAYMENT_FAILED',
+      PAYMENT_CANCELLED: 'PAYMENT_CANCELLED',
+      PAYMENT_REQUIRES_ACTION: 'PAYMENT_REQUIRES_ACTION',
+      PAYMENT_UNAVAILABLE: 'PAYMENT_UNAVAILABLE',
+      ERROR: 'ERROR'
+    };
+
+    let currentPlan = null;
+    let checkoutState = CHECKOUT_STATE.INITIAL;
+    let pendingCheckout = null;
+    let token = localStorage.getItem('token');
+
+    function authHeaders() {
+      return {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      };
+    }
+
+    function setCheckoutState(state) {
+      checkoutState = state;
+      updateCheckoutStatusBanner();
+      updatePlanButtonsDisabled();
+    }
+
+    function updatePlanButtonsDisabled() {
+      const busy = [
+        CHECKOUT_STATE.CHECKOUT_CREATING,
+        CHECKOUT_STATE.VERIFYING,
+        CHECKOUT_STATE.CHECKING_STATUS
+      ].includes(checkoutState);
+      document.querySelectorAll('.select-btn').forEach(btn => {
+        if (btn.classList.contains('current')) return;
+        btn.disabled = busy;
+      });
+    }
+
+    function updateCheckoutStatusBanner() {
+      const el = document.getElementById('checkoutStatus');
+      const messages = {
+        [CHECKOUT_STATE.CHECKOUT_CREATING]: { text: 'جاري إنشاء عملية الدفع...', cls: 'verifying' },
+        [CHECKOUT_STATE.PENDING_PAYMENT]: { text: 'في انتظار تأكيد الدفع — لم يتم تفعيل الاشتراك بعد', cls: 'pending' },
+        [CHECKOUT_STATE.VERIFYING]: { text: 'جاري التحقق من الدفع مع مزود الخدمة...', cls: 'verifying' },
+        [CHECKOUT_STATE.CHECKING_STATUS]: { text: 'جاري التحقق من حالة الاشتراك...', cls: 'verifying' },
+        [CHECKOUT_STATE.ACTIVE]: { text: 'تم تفعيل الاشتراك بنجاح', cls: 'success' },
+        [CHECKOUT_STATE.PAYMENT_FAILED]: { text: 'فشل الدفع — لم يتم تفعيل الاشتراك', cls: 'error' },
+        [CHECKOUT_STATE.PAYMENT_CANCELLED]: { text: 'تم إلغاء الدفع', cls: 'error' },
+        [CHECKOUT_STATE.PAYMENT_REQUIRES_ACTION]: { text: 'يتطلب إجراء إضافي من مزود الدفع', cls: 'pending' },
+        [CHECKOUT_STATE.PAYMENT_UNAVAILABLE]: { text: 'تعذر الاتصال بمزود الدفع — يرجى المحاولة لاحقاً', cls: 'error' },
+        [CHECKOUT_STATE.ERROR]: { text: 'حدث خطأ — يرجى المحاولة مرة أخرى', cls: 'error' }
+      };
+      const msg = messages[checkoutState];
+      if (!msg) {
+        el.className = 'checkout-status';
+        el.textContent = '';
+        return;
+      }
+      el.className = 'checkout-status show ' + msg.cls;
+      el.textContent = msg.text;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function handleApiError(res, data) {
+      if (res.status === 401) {
+        showToast('انتهت الجلسة — يرجى تسجيل الدخول');
+        window.location.href = 'login.html';
+        return 'auth';
+      }
+      if (res.status === 403) {
+        showToast(data.message || data.error || 'غير مصرح');
+        setCheckoutState(CHECKOUT_STATE.ERROR);
+        return 'forbidden';
+      }
+      if (res.status === 404) {
+        showToast(data.message || data.error || 'الخطة أو الدفع غير موجود');
+        setCheckoutState(CHECKOUT_STATE.ERROR);
+        return 'notfound';
+      }
+      if (res.status === 409) {
+        showToast(data.message || data.error || 'تعارض في حالة الدفع');
+        setCheckoutState(CHECKOUT_STATE.ERROR);
+        return 'conflict';
+      }
+      if (res.status === 410) {
+        showToast('مسار الدفع القديم معطل — يرجى تحديث الصفحة');
+        setCheckoutState(CHECKOUT_STATE.ERROR);
+        return 'gone';
+      }
+      if (res.status >= 500) {
+        showToast('خطأ في الخادم — يرجى المحاولة لاحقاً');
+        setCheckoutState(CHECKOUT_STATE.PAYMENT_UNAVAILABLE);
+        return 'server';
+      }
+      showToast(data.message || data.error || 'فشل الطلب');
+      setCheckoutState(CHECKOUT_STATE.ERROR);
+      return 'error';
+    }
+
+    async function fetchPlans() {
+      try {
+        const res = await fetch(API_BASE + '/api/plans');
+        if (!res.ok) throw new Error('Failed to fetch plans');
+        const plans = await res.json();
+        renderPlans(plans);
+        renderCompare(plans);
+      } catch (err) {
+        document.getElementById('plansGrid').innerHTML = '<p style="text-align:center;color:#ef4444;grid-column:1/-1;">فشل تحميل الخطط: ' + err.message + '</p>';
+      }
+    }
+
+    async function fetchMySubscription() {
+      if (!token) return null;
+      try {
+        const res = await fetch(API_BASE + '/api/my-subscription', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const planName = data.plan ? (data.plan.name || data.plan.plan_name) : 'FREE';
+        const subStatus = data.subscription ? data.subscription.status : null;
+        if (subStatus === 'active' || data.is_free) {
+          currentPlan = planName;
+          highlightCurrent();
+        }
+        return data;
+      } catch (err) {
+        console.error('Failed to fetch subscription:', err);
+        return null;
+      }
+    }
+
+    function isSubscriptionActive(subData) {
+      if (!subData) return false;
+      if (subData.is_free && subData.plan) return true;
+      return subData.subscription && subData.subscription.status === 'active';
+    }
+
+    async function pollSubscriptionActive(maxAttempts = 8, delayMs = 1000) {
+      setCheckoutState(CHECKOUT_STATE.CHECKING_STATUS);
+      for (let i = 0; i < maxAttempts; i++) {
+        const sub = await fetchMySubscription();
+        if (isSubscriptionActive(sub)) {
+          setCheckoutState(CHECKOUT_STATE.ACTIVE);
+          return true;
+        }
+        await new Promise(r => setTimeout(r, delayMs));
+      }
+      return false;
+    }
+
+    async function verifySubscriptionPayment(paymentId, transactionId) {
+      setCheckoutState(CHECKOUT_STATE.VERIFYING);
+      const body = {};
+      if (paymentId) body.payment_id = paymentId;
+      if (transactionId) body.transaction_id = transactionId;
+
+      const res = await fetch(API_BASE + '/api/payments/verify', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(body)
+      });
+
+      let data = {};
+      try { data = await res.json(); } catch (_) { /* non-json */ }
+
+      if (res.status === 401) {
+        handleApiError(res, data);
+        return { outcome: 'auth' };
+      }
+      if (res.status === 403) {
+        handleApiError(res, data);
+        return { outcome: 'forbidden' };
+      }
+      if (res.status === 404) {
+        handleApiError(res, data);
+        return { outcome: 'notfound' };
+      }
+      if (res.status === 409) {
+        handleApiError(res, data);
+        return { outcome: 'conflict' };
+      }
+      if (res.status >= 500) {
+        handleApiError(res, data);
+        return { outcome: 'unavailable' };
+      }
+
+      if (data.success === true || data.status === 'completed') {
+        const activated = await pollSubscriptionActive();
+        if (activated) {
+          showToast('تم تفعيل الاشتراك بعد تأكيد الدفع');
+          return { outcome: 'active' };
+        }
+        setCheckoutState(CHECKOUT_STATE.PENDING_PAYMENT);
+        showToast('تم تأكيد الدفع — في انتظار تفعيل الاشتراك');
+        return { outcome: 'pending_activation' };
+      }
+
+      const providerStatus = (data.provider_status || data.status || '').toString().toLowerCase();
+      if (providerStatus === 'failed' || data.status === 'failed' || data.reason === 'provider_failed') {
+        setCheckoutState(CHECKOUT_STATE.PAYMENT_FAILED);
+        showToast('فشل الدفع — لم يتم تفعيل الاشتراك');
+        return { outcome: 'failed' };
+      }
+      if (providerStatus === 'requires_action' || data.requires_action) {
+        setCheckoutState(CHECKOUT_STATE.PAYMENT_REQUIRES_ACTION);
+        showToast('يتطلب إجراء إضافي لإتمام الدفع');
+        return { outcome: 'requires_action' };
+      }
+      if (data.reason === 'provider_unavailable' || res.status === 202) {
+        setCheckoutState(CHECKOUT_STATE.PAYMENT_UNAVAILABLE);
+        showToast('تعذر التحقق من الدفع — يرجى المحاولة لاحقاً');
+        return { outcome: 'unavailable' };
+      }
+
+      setCheckoutState(CHECKOUT_STATE.PENDING_PAYMENT);
+      showToast('الدفع قيد المعالجة — في انتظار التأكيد');
+      return { outcome: 'pending' };
+    }
+
+    function renderPlans(plans) {
+      const grid = document.getElementById('plansGrid');
+      const planMeta = {
+        'FREE': { desc: 'مثالي للبدء', badge: null },
+        'PRO': { desc: 'للمعلنين المحترفين', badge: 'الأكثر شعبية' },
+        'BUSINESS': { desc: 'للشركات الكبرى', badge: 'الأفضل' }
+      };
+
+      grid.innerHTML = plans.map(plan => {
+        const meta = planMeta[plan.name] || { desc: '', badge: null };
+        const maxAds = plan.max_ads === 999999 ? 'غير محدود' : plan.max_ads;
+        const features = [
+          { label: 'الحد الأقصى للإعلانات', value: maxAds, enabled: true },
+          { label: 'إعلانات مميزة', value: plan.featured_ads ? '✓' : '✗', enabled: !!plan.featured_ads },
+          { label: 'تحليلات متقدمة', value: plan.analytics_access ? '✓' : '✗', enabled: !!plan.analytics_access },
+          { label: 'شارة مميزة', value: plan.premium_badge ? '✓' : '✗', enabled: !!plan.premium_badge },
+          { label: 'قائمة أولوية', value: plan.priority_listing ? '✓' : '✗', enabled: !!plan.priority_listing }
+        ];
+
+        return `
+          <div class="plan-card" data-plan="${plan.name}" data-id="${plan.id}">
+            ${meta.badge ? `<span class="badge ${plan.name === 'PRO' ? 'popular' : ''}">${meta.badge}</span>` : ''}
+            <div class="plan-name">${plan.name}</div>
+            <div class="plan-price">${plan.price} <span>MAD/شهر</span></div>
+            <div class="plan-desc">${meta.desc}</div>
+            <ul class="plan-features">
+              ${features.map(f => `
+                <li>
+                  <span class="${f.enabled ? 'check' : 'x'}">${f.enabled ? '✓' : '✗'}</span>
+                  ${f.label}: <strong>${f.value}</strong>
+                </li>
+              `).join('')}
+            </ul>
+            <button class="select-btn" data-plan-id="${plan.id}" data-plan-name="${plan.name}">
+              ${currentPlan === plan.name ? 'خطتك الحالية' : 'اختر هذه الخطة'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // Add click handlers
+      grid.querySelectorAll('.select-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectPlan(btn.dataset.planId, btn.dataset.planName));
+      });
+    }
+
+    function renderCompare(plans) {
+      const tbody = document.querySelector('#compareTable tbody');
+      const planMap = {};
+      plans.forEach(p => planMap[p.name] = p);
+
+      const rows = [
+        { label: 'السعر الشهري', values: ['0 MAD', '99 MAD', '299 MAD'] },
+        { label: 'الحد الأقصى للإعلانات', values: ['5', '100', 'غير محدود'] },
+        { label: 'إعلانات مميزة', values: [false, true, true] },
+        { label: 'تحليلات متقدمة', values: [false, true, true] },
+        { label: 'شارة مميزة', values: [false, false, true] },
+        { label: 'قائمة أولوية', values: [false, true, true] }
+      ];
+
+      tbody.innerHTML = rows.map(row => {
+        const cells = row.values.map(v => {
+          if (typeof v === 'boolean') {
+            return `<td class="${v ? 'yes' : 'no'}">${v ? '✓' : '✗'}</td>`;
+          }
+          if (v === 'غير محدود') return `<td class="unlimited">${v}</td>`;
+          return `<td>${v}</td>`;
+        }).join('');
+        return `<tr><td>${row.label}</td>${cells}</tr>`;
+      }).join('');
+    }
+
+    function highlightCurrent() {
+      if (!currentPlan) return;
+      document.querySelectorAll('.plan-card').forEach(card => {
+        card.classList.toggle('selected', card.dataset.plan === currentPlan);
+      });
+      document.querySelectorAll('.select-btn').forEach(btn => {
+        if (btn.dataset.planName === currentPlan) {
+          btn.textContent = 'خطتك الحالية';
+          btn.classList.add('current');
+        }
+      });
+    }
+
+    async function selectPlan(planId, planName) {
+      if (currentPlan === planName) {
+        showToast('أنت مشترك بالفعل في هذه الخطة');
+        return;
+      }
+      if (!token) {
+        showToast('يرجى تسجيل الدخول أولاً للاشتراك');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      setCheckoutState(CHECKOUT_STATE.CHECKOUT_CREATING);
+      pendingCheckout = { planId, planName };
+
+      try {
+        const res = await fetch(API_BASE + '/api/subscriptions/create', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            plan_id: parseInt(planId, 10),
+            billing_cycle: 'monthly'
+          })
+        });
+
+        let data = {};
+        try { data = await res.json(); } catch (_) { /* non-json */ }
+
+        if (!res.ok) {
+          handleApiError(res, data);
+          return;
+        }
+
+        if (data.free === true || data.requires_payment === false) {
+          if (data.subscription_status === 'active' || (data.subscription && data.subscription.status === 'active')) {
+            await fetchMySubscription();
+            setCheckoutState(CHECKOUT_STATE.ACTIVE);
+            showToast('تم تفعيل خطة ' + planName);
+            highlightCurrent();
+          } else {
+            const activated = await pollSubscriptionActive();
+            if (activated) {
+              showToast('تم تفعيل خطة ' + planName);
+            } else {
+              setCheckoutState(CHECKOUT_STATE.PENDING_PAYMENT);
+              showToast('في انتظار تأكيد تفعيل الخطة');
+            }
+          }
+          return;
+        }
+
+        if (data.requires_payment === true) {
+          setCheckoutState(CHECKOUT_STATE.PENDING_PAYMENT);
+          pendingCheckout.paymentId = data.payment && data.payment.id;
+          pendingCheckout.transactionId = data.transaction_id;
+          showToast('تم إنشاء الدفع — في انتظار التأكيد');
+
+          if (data.checkout_url) {
+            window.open(data.checkout_url, '_blank', 'noopener');
+          }
+
+          const paymentId = data.payment && data.payment.id;
+          const transactionId = data.transaction_id;
+          if (paymentId || transactionId) {
+            await verifySubscriptionPayment(paymentId, transactionId);
+            await fetchMySubscription();
+            highlightCurrent();
+          }
+          return;
+        }
+
+        setCheckoutState(CHECKOUT_STATE.PENDING_PAYMENT);
+        showToast('في انتظار تأكيد الدفع');
+      } catch (err) {
+        setCheckoutState(CHECKOUT_STATE.PAYMENT_UNAVAILABLE);
+        showToast('خطأ في الاتصال — لم يتم تأكيد الدفع: ' + err.message);
+      }
+    }
+
+    // Initialize
+    fetchPlans();
+    fetchMySubscription().then(() => setCheckoutState(CHECKOUT_STATE.INITIAL));
+  </script>
+</body>
+</html>

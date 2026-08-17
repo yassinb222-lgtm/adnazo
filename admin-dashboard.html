@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" />
+  <title>لوحة المدير</title>
+  <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+</head>
+<body class="dashboard-page"><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-logo">لوحة المدير</div>
+        <p>إدارة المستخدمين، المعلنين، والإعلانات مع صلاحيات تحكم كاملة.</p>
+      </div>
+      <nav class="main-nav" aria-label="القائمة الرئيسية">
+        <a href="index.html">الرئيسية</a>
+        <a href="advertiser-dashboard.html">لوحة المعلن</a>
+      </nav>
+    </header>
+
+    <section class="dashboard-layout">
+      <aside class="sidebar-panel">
+        <h3>لوحة التحكم</h3>
+        <nav class="main-nav sidebar-nav" aria-label="قائمة الإدارة">
+          <a href="#manageUsers">إدارة المستخدمين</a>
+          <a href="#manageAdvertisers">إدارة المعلنين</a>
+          <a href="#manageAds">إدارة الإعلانات</a>
+          <a href="#statistics">الإحصائيات</a>
+        </nav>
+      </aside>
+      <main class="dashboard-main">
+        <section class="profile-card" style="display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;">
+          <div>
+            <h3>لوحة المدير</h3>
+            <p>تحكم كامل في المستخدمين والإعلانات والإحصائيات.</p>
+          </div>
+          <button onclick="logout()" class="btn delete" style="background:#ef4444;">تسجيل الخروج</button>
+          <button id="clearBrowserCacheBtn" class="btn" style="background:#3b82f6; color:#fff;">Clear Browser Cache</button>
+        </section>
+
+        <section id="statistics" class="stats-card">
+          <h3>الإحصائيات</h3>
+          <div id="statsGrid" class="stats-grid"></div>
+        </section>
+
+        <section id="manageUsers" class="table-card">
+          <h3>إدارة المستخدمين</h3>
+          <div id="usersList" class="table-list"></div>
+        </section>
+
+        <section id="manageAdvertisers" class="table-card">
+          <h3>إدارة المعلنين</h3>
+          <div id="advertisersList" class="table-list"></div>
+        </section>
+
+        <section id="manageAds" class="table-card">
+          <h3>إدارة الإعلانات</h3>
+          <div id="adsList" class="table-list"></div>
+        </section>
+
+        <section id="importCenter" class="table-card">
+          <h3>مركز استيراد الإعلانات</h3>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+            <select id="importSourceType">
+              <option value="csv">CSV</option>
+              <option value="json">JSON</option>
+              <option value="api">API</option>
+            </select>
+            <input id="importFile" type="file" accept=".csv,.json" />
+            <input id="importUrl" type="text" placeholder="أدخل رابط API للإعلانات" />
+            <button class="btn edit" onclick="runImport()">بدء الاستيراد</button>
+          </div>
+          <div id="importLogs" class="table-list"></div>
+        </section>
+      </main>
+    </section>
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+    if (!token) {
+      window.location.href = "login.html";
+    }
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "login.html";
+    }
+
+    function decodeToken() {
+      try {
+        const payload = token.split(".")[1];
+        const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
+        const json = decodeURIComponent(escape(atob(normalized)));
+        return JSON.parse(json);
+      } catch (err) {
+        return {};
+      }
+    }
+
+    async function loadAdminData() {
+      if (!token) return;
+      const payload = decodeToken();
+      if (payload.role !== "admin") {
+        window.location.href = "dashboard.html";
+        return;
+      }
+
+      const response = await fetch("http://localhost:3000/api/admin/dashboard", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      if (!response.ok) {
+        alert("غير مسموح لك بالدخول إلى هذه الصفحة");
+        window.location.href = "dashboard.html";
+        return;
+      }
+
+      const data = await response.json();
+      renderStats(data.stats);
+      renderUsers(data.users || []);
+      renderAdvertisers(data.advertisers || []);
+      renderAds(data.ads || []);
+      loadImportLogs();
+    }
+
+    function renderStats(stats) {
+      const statsGrid = document.getElementById("statsGrid");
+      if (!statsGrid) return;
+      statsGrid.innerHTML = `
+        <div class="stat-item"><strong>${stats.totalUsers}</strong>إجمالي المستخدمين</div>
+        <div class="stat-item"><strong>${stats.totalAdvertisers}</strong>إجمالي المعلنين</div>
+        <div class="stat-item"><strong>${stats.totalAdvertisements}</strong>إجمالي الإعلانات</div>
+        <div class="stat-item"><strong>${stats.totalViews}</strong>إجمالي المشاهدات</div>
+        <div class="stat-item"><strong>${stats.totalMessages}</strong>إجمالي الرسائل</div>
+      `;
+    }
+
+    function renderUsers(users) {
+      const container = document.getElementById("usersList");
+      if (!container) return;
+      if (!users.length) {
+        container.innerHTML = '<div class="table-row"><span>لا توجد مستخدمين</span></div>';
+        return;
+      }
+
+      container.innerHTML = users.map((user) => `
+        <div class="table-row">
+          <span>${user.full_name || user.email} — ${user.email} (${user.role || "user"})</span>
+          <div class="action-row">
+            <button class="btn edit" onclick="changeUserRole(${user.id}, '${user.role || "user"}')">تغيير الدور</button>
+            <button class="btn delete" onclick="deleteUser(${user.id})">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAdvertisers(advertisers) {
+      const container = document.getElementById("advertisersList");
+      if (!container) return;
+      if (!advertisers.length) {
+        container.innerHTML = '<div class="table-row"><span>لا توجد معلنين</span></div>';
+        return;
+      }
+
+      container.innerHTML = advertisers.map((advertiser) => `
+        <div class="table-row">
+          <span>${advertiser.company_name || advertiser.email} — ${advertiser.email || "—"}</span>
+          <button class="btn delete" onclick="deleteAdvertiser(${advertiser.id})">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    function renderAds(ads) {
+      const container = document.getElementById("adsList");
+      if (!container) return;
+      if (!ads.length) {
+        container.innerHTML = '<div class="table-row"><span>لا توجد إعلانات</span></div>';
+        return;
+      }
+
+      container.innerHTML = ads.map((ad) => `
+        <div class="table-row">
+          <span>${ad.title} — ${ad.status || "pending_review"}</span>
+          <div class="action-row">
+            <button class="btn edit" onclick="approveAd(${ad.id})">قبول</button>
+            <button class="btn delete" onclick="rejectAd(${ad.id})">رفض</button>
+            <button class="btn" style="background:#f59e0b; color:#fff;" onclick="archiveAd(${ad.id})">أرشفة</button>
+            <button class="btn delete" onclick="deleteAd(${ad.id})">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function changeUserRole(id, currentRole) {
+      const nextRole = currentRole === "admin" ? "user" : "admin";
+      const response = await fetch(`http://localhost:3000/api/admin/users/${id}/role`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ role: nextRole })
+      });
+      const result = await response.json();
+      alert(result.id ? "تم تحديث الدور" : result.message || "تعذر التحديث");
+      loadAdminData();
+    }
+
+    async function deleteUser(id) {
+      if (!confirm("حذف المستخدم؟")) return;
+      const response = await fetch(`http://localhost:3000/api/admin/users/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const result = await response.json();
+      alert(result.message || "تم الحذف");
+      loadAdminData();
+    }
+
+    async function deleteAdvertiser(id) {
+      if (!confirm("حذف المعلن؟")) return;
+      const response = await fetch(`http://localhost:3000/api/admin/advertisers/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const result = await response.json();
+      alert(result.message || "تم الحذف");
+      loadAdminData();
+    }
+
+    async function runImport() {
+      const sourceType = document.getElementById("importSourceType").value;
+      const fileInput = document.getElementById("importFile");
+      const urlInput = document.getElementById("importUrl");
+
+      if (sourceType === "api") {
+        const response = await fetch("http://localhost:3000/api/admin/import/api", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({ url: urlInput.value })
+        });
+        const result = await response.json();
+        alert(result.message || result.error || "تمت العملية");
+        loadImportLogs();
+        return;
+      }
+
+      if (!fileInput.files.length) {
+        alert("يرجى اختيار ملف للاستيراد");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+      const endpoint = sourceType === "csv" ? "http://localhost:3000/api/admin/import/csv" : "http://localhost:3000/api/admin/import/json";
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData
+      });
+      const result = await response.json();
+      alert(result.message || result.error || "تمت العملية");
+      loadImportLogs();
+    }
+
+    async function loadImportLogs() {
+      const response = await fetch("http://localhost:3000/api/admin/import/logs", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const logs = await response.json();
+      const container = document.getElementById("importLogs");
+      if (!container) return;
+      if (!logs.length) {
+        container.innerHTML = '<div class="table-row"><span>لا توجد سجلات استيراد</span></div>';
+        return;
+      }
+      container.innerHTML = logs.map((entry) => `
+        <div class="table-row">
+          <span>${entry.source_type} — ${entry.message} (${entry.records_imported || 0} واردة, ${entry.duplicates_detected || 0} مكررة)</span>
+        </div>
+      `).join("");
+    }
+
+    async function approveAd(id) {
+      const response = await fetch(`http://localhost:3000/api/admin/ads/${id}/approve`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const result = await response.json();
+      alert(result.status ? "تم قبول الإعلان" : result.message || "تعذر التنفيذ");
+      loadAdminData();
+    }
+
+    async function rejectAd(id) {
+      const response = await fetch(`http://localhost:3000/api/admin/ads/${id}/reject`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const result = await response.json();
+      alert(result.status ? "تم رفض الإعلان" : result.message || "تعذر التنفيذ");
+      loadAdminData();
+    }
+
+    async function archiveAd(id) {
+      const response = await fetch(`http://localhost:3000/api/admin/ads/${id}/archive`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const result = await response.json();
+      alert(result.status ? "تم أرشفة الإعلان" : result.message || "تعذر التنفيذ");
+      loadAdminData();
+    }
+
+    async function deleteAd(id) {
+      if (!confirm("حذف الإعلان؟")) return;
+      const response = await fetch(`http://localhost:3000/api/admin/ads/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const result = await response.json();
+      alert(result.message || "تم الحذف");
+      loadAdminData();
+    }
+
+    loadAdminData();
+
+    // Temporary: Clear Browser Cache button (unregister SW, clear caches, clear storage)
+    document.getElementById("clearBrowserCacheBtn")?.addEventListener("click", async () => {
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        for (const reg of regs) {
+          await reg.unregister();
+        }
+      }
+      if ("caches" in window) {
+        const names = await caches.keys();
+        await Promise.all(names.map(name => caches.delete(name)));
+      }
+      localStorage.clear();
+      sessionStorage.clear();
+      alert("Browser cache cleared. Reloading...");
+      location.reload(true);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة المعلن</title>
+  <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+</head>
+
+<body class="dashboard-page"><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-logo">لوحة المعلن</div>
+        <p>إدارة الإعلانات وإنشاء الحملات ومتابعة الأداء.</p>
+      </div>
+      <nav class="main-nav" aria-label="القائمة الرئيسية">
+        <a href="index.html">الرئيسية</a>
+        <a href="admin-dashboard.html">لوحة المدير</a>
+        <a href="advertiser-dashboard-v2.html">لوحة المعلن المتقدمة</a>
+      </nav>
+    </header>
+
+    <section class="dashboard-layout">
+      <aside class="sidebar-panel">
+        <h3>القائمة</h3>
+        <nav class="main-nav sidebar-nav" aria-label="قائمة المعلن">
+          <a href="#dashboard">لوحة التحكم</a>
+          <a href="#myAds">إعلاناتي</a>
+          <a href="#createAd">إضافة إعلان</a>
+          <a href="#editAd">تعديل إعلان</a>
+          <a href="#deleteAd">حذف إعلان</a>
+          <a href="#statistics">الإحصائيات</a>
+          <a href="#subscription">الاشتراك</a>
+          <a href="#messages">الرسائل</a>
+          <a href="#notifications">الإشعارات</a>
+        </nav>
+      </aside>
+      <main class="dashboard-main">
+        <section id="dashboard" class="profile-card">
+          <div>
+            <h3>ملخص سريع</h3>
+            <p>عدد الإعلانات النشطة، المشاهدات، والمشتركين على لوحة التحكم.</p>
+          </div>
+          <button onclick="logout()" class="btn delete">تسجيل الخروج</button>
+        </section>
+
+        <section class="stats-card">
+          <h3>الإحصائيات</h3>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <p>الإعلانات النشطة</p>
+              <div class="value">12</div>
+            </div>
+            <div class="stat-box">
+              <p>المشاهدات</p>
+              <div class="value">18,420</div>
+            </div>
+            <div class="stat-box">
+              <p>النقرات</p>
+              <div class="value">2,315</div>
+            </div>
+            <div class="stat-box">
+              <p>الرسائل</p>
+              <div class="value">7</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="myAds" class="table-card">
+          <h3>إعلاناتي</h3>
+          <div class="table-list">
+            <div class="table-row"><span>إعلان تي شيرت</span><a href="#">عرض</a></div>
+            <div class="table-row"><span>ساعة ذكية</span><a href="#">عرض</a></div>
+          </div>
+        </section>
+
+        <section id="createAd" class="form-layout">
+          <h3>إضافة إعلان</h3>
+          <form id="createAdForm">
+            <div class="input-group">
+              <label>عنوان المنتج</label>
+              <input type="text" placeholder="عنوان المنتج" required />
+            </div>
+            <div class="input-group">
+              <label>الوصف</label>
+              <textarea placeholder="وصف الإعلان" required></textarea>
+            </div>
+            <div class="input-group file-input">
+              <label>رفع الصور</label>
+              <input type="file" accept="image/*" multiple />
+            </div>
+            <div class="input-group file-input">
+              <label>رفع الفيديو</label>
+              <input type="file" accept="video/*" />
+            </div>
+            <div class="input-group">
+              <label>الدولة</label>
+              <select required>
+                <option value="">اختر الدولة</option>
+                <option>المغرب</option>
+                <option>إسبانيا</option>
+                <option>فرنسا</option>
+                <option>ألمانيا</option>
+                <option>إيطاليا</option>
+                <option>المملكة المتحدة</option>
+                <option>الولايات المتحدة</option>
+                <option>السعودية</option>
+                <option>الإمارات</option>
+                <option>قطر</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>المنطقة</label>
+              <select required>
+                <option value="">اختر المنطقة</option>
+                <option>الدار البيضاء</option>
+                <option>الرباط</option>
+                <option>طنجة</option>
+                <option>مراكش</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>الفئة</label>
+              <select required>
+                <option value="">اختر الفئة</option>
+                <option>Fashion</option>
+                <option>Beauty</option>
+                <option>Electronics</option>
+                <option>Home & Kitchen</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>المنصة</label>
+              <select required>
+                <option value="">اختر المنصة</option>
+                <option>Facebook</option>
+                <option>Instagram</option>
+                <option>TikTok</option>
+                <option>YouTube</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>رابط الموقع</label>
+              <input type="url" placeholder="https://" />
+            </div>
+            <button class="btn-primary" type="submit">نشر الإعلان</button>
+          </form>
+        </section>
+
+        <section id="editAd" class="panel-card">
+          <h3>تعديل إعلان</h3>
+          <p>يمكنك تعديل العنوان والوصف والوسائط من هنا.</p>
+        </section>
+
+        <section id="deleteAd" class="panel-card">
+          <h3>حذف إعلان</h3>
+          <p>اختر الإعلان المراد حذفه من القائمة أو من صفحة الإدارة.</p>
+        </section>
+
+        <section id="subscription" class="panel-card">
+          <h3>الاشتراك</h3>
+          <p>إدارة الباقة الحالية والخيارات المتاحة.</p>
+        </section>
+
+        <section id="messages" class="panel-card">
+          <h3>الرسائل</h3>
+          <p>الرسائل الواردة من العملاء أو فريق الدعم.</p>
+        </section>
+
+        <section id="notifications" class="panel-card">
+          <h3>الإشعارات</h3>
+          <p>تنبيهات حول التفاعل والإعلانات الجديدة.</p>
+        </section>
+      </main>
+    </section>
+  </div>
+
+  <script>
+  const token = localStorage.getItem("token");
+  if (!token) {
+    window.location.href = "login.html";
+  }
+
+  function logout() {
+    localStorage.removeItem("token");
+    window.location.href = "login.html";
+  }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

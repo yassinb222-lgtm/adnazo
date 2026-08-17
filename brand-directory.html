@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دليل العلامات التجارية</title>
+  <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+  <style>
+    .brands-page { padding: 24px; }
+    .brands-page h2 { margin-bottom: 16px; color:var(--text-primary); }
+    .brand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .brand-card {
+      background:var(--bg-card,var(--surface,#fff));
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .1);
+      text-align: center;
+      transition: all .2s;
+      cursor: pointer;
+    }
+    .brand-card:hover {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
+      transform: translateY(-2px);
+    }
+    .brand-header { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .brand-logo { width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg, #635BFF, #60a5fa); display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 1.4rem; flex-shrink: 0; overflow: hidden; }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-name { font-weight: 700; color:var(--text-primary); font-size: 1.1rem; }
+    .brand-country { font-size: .85rem; color: #425466; }
+    .brand-desc { font-size: .85rem; color: #425466; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .empty-state { text-align: center; padding: 40px; color: #425466; grid-column: 1 / -1; }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+    @media (max-width: 640px) {
+      .brand-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="dashboard-page"><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-logo">دليل العلامات التجارية</div>
+        <p>تصفح الإعلانات حسب العلامة التجارية.</p>
+      </div>
+      <nav class="main-nav">
+        <a href="index.html">الرئيسية</a>
+        <a href="advertiser-dashboard-v2.html">لوحة المعلن</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="brands-page">
+        <h2>العلامات التجارية</h2>
+        <div id="brandsContainer" class="brand-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+
+    async function loadBrands() {
+      const res = await fetch('/api/brands', {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+      if (!res.ok) return;
+      const brands = await res.json();
+      renderBrands(brands);
+    }
+
+    function renderBrands(brands) {
+      const container = document.getElementById('brandsContainer');
+
+      if (!brands.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">🏷️</div>
+            <p>لا توجد علامات تجارية مطابقة.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = brands.map(brand => `
+        <div class="brand-card" onclick="window.location.href='brand-profile.html?id=${brand.id}'">
+          <div class="brand-header">
+            <div class="brand-logo">
+              ${brand.logo_url ? `<img src="${brand.logo_url}" alt="${brand.name}" />` : brand.name.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <div class="brand-name">${brand.name}</div>
+              <div class="brand-country">${brand.country || 'غير محدد'}</div>
+            </div>
+          </div>
+          ${brand.description ? `<div class="brand-desc">${brand.description}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    loadBrands();
+  </script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الفوترة - Adnazo</title>
+  <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+  <style>
+    .bill-page { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
+    .bill-header { text-align: center; margin-bottom: 2rem; }
+    .bill-header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .bill-header p { color: #888; }
+    .bill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .bill-card { background: var(--card-bg, #fff); border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); text-align: center; }
+    .bill-card .label { color: #888; font-size: 0.8rem; margin-bottom: 0.5rem; text-transform: uppercase; }
+    .bill-card .value { font-size: 1.5rem; font-weight: 700; color: #1a1a2e; }
+    .bill-card .value.green { color: #16A34A; }
+    .bill-card .value.red { color: #DC2626; }
+    .bill-card .value.blue { color: #635BFF; }
+    .section { background: var(--card-bg, #fff); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+    .section h2 { font-size: 1.2rem; margin-bottom: 1rem; color: #1a1a2e; }
+    .btn { display: inline-block; padding: 0.6rem 1.2rem; border-radius: 8px; border: none; cursor: pointer; font-size: 0.95rem; font-weight: 600; }
+    .btn-primary { background: #635BFF; color: white; }
+    .btn-success { background: #16A34A; color: white; }
+    .btn-danger { background: #DC2626; color: white; }
+    .btn-outline { background: transparent; border: 1px solid #635BFF; color: #635BFF; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 0.75rem; text-align: right; border-bottom: 1px solid #e5e7eb; }
+    th { color: #888; font-weight: 600; font-size: 0.85rem; }
+    .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #dbeafe; color: #5148E5; }
+    .empty-state { text-align: center; padding: 3rem 1rem; color: #888; }
+    .loading { text-align: center; padding: 2rem; color: #888; }
+  </style>
+</head>
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <div class="bill-page">
+    <div class="bill-header">
+      <h1>الفوترة والاشتراكات</h1>
+      <p>إدارة خطتك وطرق الدفع والفوترة</p>
+    </div>
+
+    <div class="bill-grid" id="subscriptionSummary">
+      <div class="bill-card">
+        <div class="label">الخطة الحالية</div>
+        <div class="value blue" id="currentPlan">--</div>
+      </div>
+      <div class="bill-card">
+        <div class="label">تاريخ التجديد التالي</div>
+        <div class="value" id="nextBilling">--</div>
+      </div>
+      <div class="bill-card">
+        <div class="label">حالة الاشتراك</div>
+        <div class="value green" id="subscriptionStatus">--</div>
+      </div>
+      <div class="bill-card">
+        <div class="label">طرق الدفع</div>
+        <div class="value" id="paymentMethodsCount">--</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>إدارة الاشتراك</h2>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <button class="btn btn-primary" onclick="window.location.href='/pricing.html'">ترقية / تغيير الخطة</button>
+        <button class="btn btn-outline" onclick="renewSubscription()">تجديد الاشتراك</button>
+        <button class="btn btn-danger" onclick="cancelSubscription()">إلغاء الاشتراك</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>سجل المدفوعات</h2>
+      <div id="paymentHistory">
+        <div class="loading">جاري التحميل...</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>الفواتير</h2>
+      <div id="invoicesList">
+        <div class="loading">جاري التحميل...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function loadBillingData() {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) {
+          window.location.href = '/login.html';
+          return;
+        }
+
+        const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+
+        // Load subscription
+        const subRes = await fetch('/api/billing/subscription', { headers });
+        if (subRes.status === 401) {
+          window.location.href = '/login.html';
+          return;
+        }
+        const subData = await subRes.json();
+        if (subData.subscription) {
+          document.getElementById('currentPlan').textContent = subData.subscription.plan_name || '--';
+          document.getElementById('nextBilling').textContent = subData.subscription.nextBillingDate ? new Date(subData.subscription.nextBillingDate).toLocaleDateString('ar-MA') : '--';
+          document.getElementById('subscriptionStatus').textContent = subData.subscription.isActive ? 'نشط' : 'غير نشط';
+          document.getElementById('paymentMethodsCount').textContent = subData.paymentMethods?.length || 0;
+        } else {
+          document.getElementById('currentPlan').textContent = 'مجاني';
+          document.getElementById('subscriptionStatus').textContent = 'مجاني';
+        }
+
+        // Load payment history
+        const historyRes = await fetch('/api/billing/history', { headers });
+        const historyData = await historyRes.json();
+        renderPaymentHistory(historyData.payments || []);
+
+        // Load invoices
+        const invoicesRes = await fetch('/api/billing/invoices', { headers });
+        const invoicesData = await invoicesRes.json();
+        renderInvoices(invoicesData.invoices || []);
+      } catch (err) {
+        console.error('Failed to load billing data:', err);
+      }
+    }
+
+    function renderPaymentHistory(payments) {
+      const container = document.getElementById('paymentHistory');
+      if (!payments.length) {
+        container.innerHTML = '<div class="empty-state">لا توجد مدفوعات سابقة</div>';
+        return;
+      }
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>التاريخ</th><th>الخطة</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+          <tbody>
+            ${payments.map(p => `
+              <tr>
+                <td>${new Date(p.created_at).toLocaleDateString('ar-MA')}</td>
+                <td>${p.plan_name || '--'}</td>
+                <td>${p.amount} ${p.currency || 'MAD'}</td>
+                <td><span class="badge ${p.status === 'completed' ? 'badge-success' : 'badge-warning'}">${p.status}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderInvoices(invoices) {
+      const container = document.getElementById('invoicesList');
+      if (!invoices.length) {
+        container.innerHTML = '<div class="empty-state">لا توجد فواتير</div>';
+        return;
+      }
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+          <tbody>
+            ${invoices.map(inv => `
+              <tr>
+                <td>${inv.invoice_number}</td>
+                <td>${new Date(inv.created_at).toLocaleDateString('ar-MA')}</td>
+                <td>${inv.amount} ${inv.currency || 'MAD'}</td>
+                <td><span class="badge ${inv.status === 'paid' ? 'badge-success' : 'badge-warning'}">${inv.status}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function cancelSubscription() {
+      if (!confirm('هل أنت متأكد من إلغاء الاشتراك؟')) return;
+      const token = localStorage.getItem('token');
+      const res = await fetch('/api/subscriptions/cancel', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: 'user_requested' })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert('تم إلغاء الاشتراك بنجاح');
+        loadBillingData();
+      } else {
+        alert(data.error || 'فشل إلغاء الاشتراك');
+      }
+    }
+
+    async function renewSubscription() {
+      const token = localStorage.getItem('token');
+      const res = await fetch('/api/subscriptions/renew', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ payment_method: 'stripe' })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        const checkoutUrl = data.checkout_url || data.checkoutUrl;
+        if (checkoutUrl) {
+          window.location.href = checkoutUrl;
+        } else if (data.requires_payment === false) {
+          alert(data.message || 'Renewal complete');
+          loadBillingData();
+        } else {
+          alert(data.message || 'Complete payment to renew your subscription.');
+        }
+      } else {
+        alert(data.error || data.message || 'فشل تجديد الاشتراك');
+      }
+    }
+
+    loadBillingData();
+  </script>
+</body>
+</html>

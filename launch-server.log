@@ -1,0 +1,14 @@
+[Analytics Jobs] Scheduled: hourly, daily, weekly, monthly
+Server running on port 31181
+Database initialization error: SqliteError: no such column: is_read
+    at Database.prepare (C:\Users\albor\OneDrive\Desktop\vscod\node_modules\better-sqlite3\lib\methods\wrappers.js:5:21)
+    at Object.query (C:\Users\albor\OneDrive\Desktop\vscod\db.js:22:29)
+    at initializeDatabase (C:\Users\albor\OneDrive\Desktop\vscod\server.js:811:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  code: 'SQLITE_ERROR'
+}
+2026-08-13 22:00:37 [[32minfo[39m]: Creating payment provider: stripe {"service":"payments"}
+2026-08-13 22:00:37 [[33mwarn[39m]: Stripe SDK not installed — running in mock mode {"service":"payments"}
+2026-08-13 22:00:37 [[32minfo[39m]: Creating payment provider: paypal {"service":"payments"}
+2026-08-13 22:00:37 [[32minfo[39m]: Creating payment provider: cmi {"service":"payments"}
+2026-08-13 22:00:37 [[32minfo[39m]: Processing webhook event {"service":"payments","provider":"stripe","eventType":"payment_intent.succeeded"}

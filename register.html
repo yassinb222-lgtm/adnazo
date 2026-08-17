@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+<link rel="stylesheet" href="./styles/colors.css" />
+<link rel="stylesheet" href="./styles/dark-mode.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adnazo — إنشاء حساب</title>
+
+<style>
+
+body{
+    font-family:Tajawal,sans-serif;
+    background:var(--bg-secondary);
+}
+
+.container{
+    width:400px;
+    max-width:90%;
+    margin:50px auto;
+    background:var(--bg-card,var(--surface,#fff));
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.1);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-bottom:15px;
+    border:1px solid var(--border-color);
+    border-radius:6px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#635BFF;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+
+<div class="container">
+
+<h2>Adnazo — إنشاء حساب</h2>
+
+<form id="registerForm">
+
+<input
+type="text"
+id="company_name"
+placeholder="اسم الشركة"
+required>
+
+<input
+type="email"
+id="email"
+placeholder="البريد الإلكتروني"
+required>
+
+<input
+type="password"
+id="password"
+placeholder="كلمة المرور"
+required>
+
+<button type="submit">
+إنشاء الحساب
+</button>
+
+</form>
+
+</div>
+
+<script>
+
+document
+.getElementById("registerForm")
+.addEventListener("submit", async (e)=>{
+
+e.preventDefault();
+
+const data = {
+
+company_name:
+document.getElementById("company_name").value,
+
+email:
+document.getElementById("email").value,
+
+password:
+document.getElementById("password").value
+
+};
+
+const response =
+await fetch(
+"http://localhost:3000/api/register",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify(data)
+});
+
+const result =
+await response.json();
+
+alert(result.message);
+
+});
+
+</script>
+
+</body>
+</html>

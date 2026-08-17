@@ -1,0 +1,11 @@
+ALTER TABLE ads
+ADD COLUMN price DECIMAL(10,2);
+
+ALTER TABLE ads
+ADD COLUMN website_url TEXT;
+
+ALTER TABLE ads
+ADD COLUMN video_url TEXT;
+
+ALTER TABLE ads
+ADD COLUMN status VARCHAR(20) DEFAULT 'pending';

@@ -1,0 +1,11 @@
+=== ADNAZO INVOICE ===
+Order: ADN-1786646147554-VAQVM
+Date: 2026-08-13T18:35:47.556Z
+--- Items ---
+O14 x1 @ 34 = 34
+--- Tax Summary ---
+Subtotal: 34
+Tax (20%): 6.8
+Shipping: 25
+Discount: -0
+TOTAL: 65.8

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adnazo — Connection diagnostics</title>
+  <link rel="stylesheet" href="/public/admin/admin.css">
+</head>
+<body>
+  <header>
+    <h1>Connection diagnostics</h1>
+    <p>Local credential checks only — no outbound Meta or Google requests</p>
+    <nav>
+      <a href="/admin/integrations">Status</a>
+      <a href="/admin/integrations/credentials">Credentials</a>
+      <a href="/admin/integrations/diagnostics">Diagnostics</a>
+    </nav>
+  </header>
+  <main>
+    <div class="auth">
+      <label>Admin JWT: </label>
+      <input type="password" id="token" placeholder="Paste admin token">
+      <button type="button" onclick="load()">Run diagnostics</button>
+      <p class="note">outbound_calls is always false in Phase 9.3.</p>
+    </div>
+    <p id="error" class="err"></p>
+    <div class="grid" id="diag"></div>
+    <table>
+      <thead><tr><th>Provider</th><th>Status</th><th>Field results</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
+  <script src="/public/admin/admin.js"></script>
+  <script>
+    async function load() {
+      document.getElementById("error").textContent = "";
+      try {
+        const data = await AdnazoAdmin.apiGet("/api/admin/integrations/diagnostics");
+        AdnazoAdmin.kvGrid(data.diagnostics, "diag");
+        document.getElementById("rows").innerHTML = Object.entries(data.providers || {}).map(([id, p]) =>
+          "<tr><td>" + id + "</td><td>" + AdnazoAdmin.badge(p.status) + "</td><td>" +
+          (p.fields || []).map((f) => f.id + "=" + f.status).join(", ") + "</td></tr>"
+        ).join("");
+      } catch (err) {
+        document.getElementById("error").textContent = err.message;
+      }
+    }
+  </script>
+</body>
+</html>

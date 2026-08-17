@@ -1,0 +1,11 @@
+CREATE TABLE backup_logs (
+
+id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+backup_name VARCHAR(255),
+
+status VARCHAR(50),
+
+created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+
+);

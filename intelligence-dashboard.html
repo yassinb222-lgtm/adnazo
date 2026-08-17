@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market Intelligence Dashboard - Adnazo</title>
+    <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .overview-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .overview-card {
+            background:var(--bg-card,var(--surface,#fff));
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .overview-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .overview-card .icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .overview-card .label {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .overview-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .section {
+            background:var(--bg-card,var(--surface,#fff));
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .data-table th {
+            background: #f5f7fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .rank {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 50%;
+            font-weight: bold;
+            color: white;
+        }
+
+        .rank-1 { background: #FFD700; }
+        .rank-2 { background: #C0C0C0; }
+        .rank-3 { background: #CD7F32; }
+        .rank-other { background: #667eea; }
+
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .platform-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .platform-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .platform-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .platform-stat {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .platform-stat .label {
+            font-size: 0.8em;
+            opacity: 0.9;
+        }
+
+        .platform-stat .value {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .trending-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .trending-tag {
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .trending-tag .count {
+            background: rgba(255,255,255,0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.85em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .refresh-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-bottom: 20px;
+        }
+
+        .refresh-btn:hover {
+            background: #5568d3;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .bar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bar-label {
+            width: 150px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .bar-wrapper {
+            flex: 1;
+            background: #f5f7fa;
+            border-radius: 5px;
+            height: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .bar-value {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.85em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header h1 {
+                font-size: 1.8em;
+            }
+
+            .overview-cards {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            .platform-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>📊 Market Intelligence Dashboard</h1>
+            <p>Real-time analytics and insights for Adnazo platform</p>
+            <button class="refresh-btn" onclick="loadDashboard()">🔄 Refresh Data</button>
+        </div>
+
+        <div id="error-message"></div>
+
+        <!-- Overview Cards -->
+        <div class="overview-cards" id="overview-cards">
+            <div class="loading">Loading market overview...</div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('dashboard')">Dashboard</button>
+            <button class="tab" onclick="showTab('trends')">Trends</button>
+            <button class="tab" onclick="showTab('platforms')">Platforms</button>
+            <button class="tab" onclick="showTab('reports')">Reports</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content active">
+            <!-- Top Brands -->
+            <div class="section">
+                <h2>🏆 Top Brands</h2>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Brand</th>
+                            <th>Total Ads</th>
+                            <th>Total Views</th>
+                            <th>Total Clicks</th>
+                            <th>Advertisers</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top-brands-table">
+                        <tr><td colspan="6" class="loading">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Top Categories -->
+            <div class="section">
+                <h2>📁 Top Categories</h2>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Category</th>
+                            <th>Total Ads</th>
+                            <th>Total Views</th>
+                            <th>Brands</th>
+                            <th>Advertisers</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top-categories-table">
+                        <tr><td colspan="6" class="loading">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Top Cities -->
+            <div class="section">
+                <h2>🌍 Top Cities</h2>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>City</th>
+                            <th>Country</th>
+                            <th>Total Ads</th>
+                            <th>Total Views</th>
+                            <th>Advertisers</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top-cities-table">
+                        <tr><td colspan="6" class="loading">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Trends Tab -->
+        <div id="trends-tab" class="tab-content">
+            <!-- Trending Products -->
+            <div class="section">
+                <h2>🔥 Trending Products</h2>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Product</th>
+                            <th>Brand</th>
+                            <th>Category</th>
+                            <th>Views</th>
+                            <th>Favorites</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trending-products-table">
+                        <tr><td colspan="6" class="loading">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Trending Brands -->
+            <div class="section">
+                <h2>📈 Trending Brands</h2>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Brand</th>
+                            <th>Weekly Ads</th>
+                            <th>Total Views</th>
+                            <th>Advertisers</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trending-brands-table">
+                        <tr><td colspan="5" class="loading">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Trending Keywords -->
+            <div class="section">
+                <h2>🔍 Trending Keywords</h2>
+                <div class="trending-tags" id="trending-keywords">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Platforms Tab -->
+        <div id="platforms-tab" class="tab-content">
+            <div class="section">
+                <h2>📱 Platform Performance</h2>
+                <div class="platform-grid" id="platform-performance">
+                    <div class="loading">Loading platform data...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports-tab" class="tab-content">
+            <div class="section">
+                <h2>📄 Generate Reports</h2>
+                <p style="margin-bottom: 20px;">Download comprehensive market intelligence reports in various formats.</p>
+                
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="refresh-btn" onclick="downloadReport('market_overview', 'json')">📊 Market Overview (JSON)</button>
+                    <button class="refresh-btn" onclick="downloadReport('market_overview', 'csv')">📊 Market Overview (CSV)</button>
+                    <button class="refresh-btn" onclick="downloadReport('competitor_analysis', 'json')">🏆 Competitor Analysis (JSON)</button>
+                    <button class="refresh-btn" onclick="downloadReport('trends', 'json')">📈 Trends Report (JSON)</button>
+                    <button class="refresh-btn" onclick="downloadReport('geographic', 'json')">🌍 Geographic Report (JSON)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE = window.location.origin;
+
+        // Show tab
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                // Load overview
+                await loadOverview();
+                
+                // Load dashboard data
+                await loadTopBrands();
+                await loadTopCategories();
+                await loadTopCities();
+                
+                // Load trends
+                await loadTrendingProducts();
+                await loadTrendingBrands();
+                await loadTrendingKeywords();
+                
+                // Load platforms
+                await loadPlatformPerformance();
+            } catch (error) {
+                showError('Failed to load dashboard data: ' + error.message);
+            }
+        }
+
+        // Load overview cards
+        async function loadOverview() {
+            try {
+                const response = await fetch(`${API_BASE}/api/intelligence/dashboard`);
+                const data = await response.json();
+                
+                if (data.overview) {
+                    const overview = data.overview;
+                    document.getElementById('overview-cards').innerHTML = `
+                        <div class="overview-card">
+                            <div class="icon">📢</div>
+                            <div class="label">Total Ads</div>
+                            <div class="value">${formatNumber(overview.totalAds)}</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="icon">🏷️</div>
+                            <div class="label">Total Brands</div>
+                            <div class="value">${formatNumber(overview.totalBrands)}</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="icon">📦</div>
+                            <div class="label">Total Products</div>
+                            <div class="value">${formatNumber(overview.totalProducts)}</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="icon">👔</div>
+                            <div class="label">Total Advertisers</div>
+                            <div class="value">${formatNumber(overview.totalAdvertisers)}</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="icon">👁️</div>
+                            <div class="label">Total Views</div>
+                            <div class="value">${formatNumber(overview.totalViews)}</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="icon">🖱️</div>
+                            <div class="label">Total Clicks</div>
+                            <div class="value">${formatNumber(overview.totalClicks)}</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="icon">❤️</div>
+                            <div class="label">Total Favorites</div>
+                            <div class="value">${formatNumber(overview.totalFavorites)}</div>
+                        </div>
+                        <div class="overview-card">
+                            <div class="icon">↗️</div>
+                            <div class="label">Total Shares</div>
+                            <div class="value">${formatNumber(overview.totalShares)}</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading overview:', error);
+            }
+        }
+
+        // Load top brands
+        async function loadTopBrands() {
+            try {
+                const response = await fetch(`${API_BASE}/api/intelligence/top-brands?limit=10`);
+                const data = await response.json();
+                
+                if (data.brands && data.brands.length > 0) {
+                    const tbody = document.getElementById('top-brands-table');
+                    tbody.innerHTML = data.brands.map((brand, index) => `
+                        <tr>
+                            <td><span class="rank ${index < 3 ? 'rank-' + (index + 1) : 'rank-other'}">${index + 1}</span></td>
+                            <td><strong>${brand.name || 'N/A'}</strong></td>
+                            <td>${formatNumber(brand.total_ads || 0)}</td>
+                            <td>${formatNumber(brand.total_views || 0)}</td>
+                            <td>${formatNumber(brand.total_clicks || 0)}</td>
+                            <td>${formatNumber(brand.advertiser_count || 0)}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading top brands:', error);
+            }
+        }
+
+        // Load top categories
+        async function loadTopCategories() {
+            try {
+                const response = await fetch(`${API_BASE}/api/intelligence/top-categories?limit=10`);
+                const data = await response.json();
+                
+                if (data.categories && data.categories.length > 0) {
+                    const tbody = document.getElementById('top-categories-table');
+                    tbody.innerHTML = data.categories.map((category, index) => `
+                        <tr>
+                            <td><span class="rank ${index < 3 ? 'rank-' + (index + 1) : 'rank-other'}">${index + 1}</span></td>
+                            <td><strong>${category.category || 'N/A'}</strong></td>
+                            <td>${formatNumber(category.total_ads || 0)}</td>
+                            <td>${formatNumber(category.total_views || 0)}</td>
+                            <td>${formatNumber(category.brands_count || 0)}</td>
+                            <td>${formatNumber(category.advertisers_count || 0)}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading top categories:', error);
+            }
+        }
+
+        // Load top cities
+        async function loadTopCities() {
+            try {
+                const response = await fetch(`${API_BASE}/api/intelligence/top-cities?limit=10`);
+                const data = await response.json();
+                
+                if (data.cities && data.cities.length > 0) {
+                    const tbody = document.getElementById('top-cities-table');
+                    tbody.innerHTML = data.cities.map((city, index) => `
+                        <tr>
+                            <td><span class="rank ${index < 3 ? 'rank-' + (index + 1) : 'rank-other'}">${index + 1}</span></td>
+                            <td><strong>${city.city || 'N/A'}</strong></td>
+                            <td>${city.country || 'N/A'}</td>
+                            <td>${formatNumber(city.total_ads || 0)}</td>
+                            <td>${formatNumber(city.total_views || 0)}</td>
+                            <td>${formatNumber(city.advertisers_count || 0)}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading top cities:', error);
+            }
+        }
+
+        // Load trending products
+        async function loadTrendingProducts() {
+            try {
+                const response = await fetch(`${API_BASE}/api/intelligence/trends`);
+                const data = await response.json();
+                
+                if (data.trendingProducts && data.trendingProducts.length > 0) {
+                    const tbody = document.getElementById('trending-products-table');
+                    tbody.innerHTML = data.trendingProducts.slice(0, 10).map((product, index) => `
+                        <tr>
+                            <td><span class="rank ${index < 3 ? 'rank-' + (index + 1) : 'rank-other'}">${index + 1}</span></td>
+                            <td><strong>${product.name || 'N/A'}</strong></td>
+                            <td>${product.brand_name || 'N/A'}</td>
+                            <td>${product.category || 'N/A'}</td>
+                            <td>${formatNumber(product.view_count || 0)}</td>
+                            <td>${formatNumber(product.favorite_count || 0)}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading trending products:', error);
+            }
+        }
+
+        // Load trending brands
+        async function loadTrendingBrands() {
+            try {
+                const response = await fetch(`${API_BASE}/api/intelligence/trends`);
+                const data = await response.json();
+                
+                if (data.trendingBrands && data.trendingBrands.length > 0) {
+                    const tbody = document.getElementById('trending-brands-table');
+                    tbody.innerHTML = data.trendingBrands.slice(0, 10).map((brand, index) => `
+                        <tr>
+                            <td><span class="rank ${index < 3 ? 'rank-' + (index + 1) : 'rank-other'}">${index + 1}</span></td>
+                            <td><strong>${brand.name || 'N/A'}</strong></td>
+                            <td>${formatNumber(brand.weekly_ads || 0)}</td>
+                            <td>${formatNumber(brand.total_views || 0)}</td>
+                            <td>${formatNumber(brand.advertiser_count || 0)}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading trending brands:', error);
+            }
+        }
+
+        // Load trending keywords
+        async function loadTrendingKeywords() {
+            try {
+                const response = await fetch(`${API_BASE}/api/intelligence/trends`);
+                const data = await response.json();
+                
+                if (data.trendingKeywords && data.trendingKeywords.length > 0) {
+                    const container = document.getElementById('trending-keywords');
+                    container.innerHTML = data.trendingKeywords.map(keyword => `
+                        <span class="trending-tag">
+                            ${keyword.keyword}
+                            <span class="count">${formatNumber(keyword.count)}</span>
+                        </span>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading trending keywords:', error);
+            }
+        }
+
+        // Load platform performance
+        async function loadPlatformPerformance() {
+            try {
+                const response = await fetch(`${API_BASE}/api/intelligence/platforms`);
+                const data = await response.json();
+                
+                if (data.platforms && data.platforms.length > 0) {
+                    const container = document.getElementById('platform-performance');
+                    container.innerHTML = data.platforms.map(platform => `
+                        <div class="platform-card">
+                            <h3>${platform.platform.toUpperCase()}</h3>
+                            <div class="platform-stats">
+                                <div class="platform-stat">
+                                    <div class="label">Total Ads</div>
+                                    <div class="value">${formatNumber(platform.total_ads || 0)}</div>
+                                </div>
+                                <div class="platform-stat">
+                                    <div class="label">Total Views</div>
+                                    <div class="value">${formatNumber(platform.total_views || 0)}</div>
+                                </div>
+                                <div class="platform-stat">
+                                    <div class="label">Total Clicks</div>
+                                    <div class="value">${formatNumber(platform.total_clicks || 0)}</div>
+                                </div>
+                                <div class="platform-stat">
+                                    <div class="label">Avg CTR</div>
+                                    <div class="value">${(platform.avg_ctr || 0).toFixed(2)}%</div>
+                                </div>
+                                <div class="platform-stat">
+                                    <div class="label">Advertisers</div>
+                                    <div class="value">${formatNumber(platform.advertisers_count || 0)}</div>
+                                </div>
+                                <div class="platform-stat">
+                                    <div class="label">Brands</div>
+                                    <div class="value">${formatNumber(platform.brands_count || 0)}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading platform performance:', error);
+            }
+        }
+
+        // Download report
+        async function downloadReport(type, format) {
+            try {
+                const response = await fetch(`${API_BASE}/api/intelligence/reports?type=${type}&format=${format}`);
+                
+                if (format === 'csv') {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${type}_${Date.now()}.csv`;
+                    a.click();
+                } else {
+                    const data = await response.json();
+                    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${type}_${Date.now()}.json`;
+                    a.click();
+                }
+            } catch (error) {
+                showError('Failed to download report: ' + error.message);
+            }
+        }
+
+        // Format number
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+
+        // Show error
+        function showError(message) {
+            document.getElementById('error-message').innerHTML = `
+                <div class="error">
+                    <strong>Error:</strong> ${message}
+                </div>
+            `;
+        }
+
+        // Load dashboard on page load
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+
+        // Auto-refresh every 5 minutes
+        setInterval(loadDashboard, 300000);
+    </script>
+</body>
+</html>

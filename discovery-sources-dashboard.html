@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discovery Sources Dashboard — Adnazo</title>
+  <style>
+    :root { --brand:#1877F2; --ok:#12b76a; --warn:#f79009; --err:#d92d20; --bg:#f6f8fb; --card:#fff; --text:#101828; --muted:#667085; --border:#e4e7ec; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--text); background:var(--bg); }
+    header { background:linear-gradient(135deg,var(--brand),#0f4fa8); color:#fff; padding:24px; }
+    header h1 { margin:0 0 6px; font-size:24px; }
+    header p { margin:0; opacity:.9; }
+    .wrap { max-width:1000px; margin:0 auto; padding:20px 16px 48px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-bottom:20px; }
+    .stat { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .stat .label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }
+    .stat .value { font-size:28px; font-weight:700; margin-top:4px; }
+    table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+    th, td { text-align:left; padding:12px; border-bottom:1px solid var(--border); font-size:14px; }
+    th { background:#f9fafb; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
+    .badge { display:inline-block; padding:2px 10px; border-radius:20px; font-size:12px; font-weight:700; }
+    .badge.healthy { background:#e6f7ee; color:var(--ok); }
+    .badge.error { background:#fdecea; color:var(--err); }
+    .badge.not_configured { background:#fef4e6; color:var(--warn); }
+    .badge.degraded { background:#fef4e6; color:var(--warn); }
+    button { background:var(--brand); color:#fff; border:none; border-radius:8px; padding:8px 14px; font-weight:600; cursor:pointer; }
+    button:disabled { opacity:.6; cursor:not-allowed; }
+    .muted { color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Discovery Sources Dashboard</h1>
+    <p>Legal external ad-library connectors — source health, sync status, and import metrics.</p>
+  </header>
+  <div class="wrap">
+    <div class="grid" id="stats"></div>
+    <h2>Source Health</h2>
+    <table>
+      <thead><tr><th>Source</th><th>Status</th><th>Last Sync</th><th>Imported</th><th>Failed</th><th>Action</th></tr></thead>
+      <tbody id="sources"></tbody>
+    </table>
+    <p class="muted" id="queue-status"></p>
+  </div>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const API = '/api/discovery/connectors';
+
+      function badge(status) {
+        const cls = status === 'healthy' ? 'healthy' : status === 'error' ? 'error' : status === 'degraded' ? 'degraded' : 'not_configured';
+        return `<span class="badge ${cls}">${status}</span>`;
+      }
+
+      async function load() {
+        try {
+          const res = await fetch(`${API}/dashboard`).then((r) => r.json());
+          const d = res.data || res;
+          const stats = [
+            { label: 'Ads Imported', value: d.ads_imported || 0 },
+            { label: 'Ads Updated', value: d.ads_updated || 0 },
+            { label: 'Ads Removed', value: d.ads_removed || 0 },
+            { label: 'Sync Failures', value: d.sync_failures || 0 }
+          ];
+          $('stats').innerHTML = stats.map((s) => `<div class="stat"><div class="label">${s.label}</div><div class="value">${s.value}</div></div>`).join('');
+
+          const sources = d.source_health || [];
+          $('sources').innerHTML = sources.map((s) => `
+            <tr>
+              <td>${s.display_name || s.source_key}</td>
+              <td>${badge(s.health_status || 'not_configured')}</td>
+              <td>${s.last_sync_at || '—'}</td>
+              <td>${s.imported_count ?? '—'}</td>
+              <td>${s.consecutive_failures || 0}</td>
+              <td><button data-source="${s.source_key}" class="sync-btn">Sync</button></td>
+            </tr>`).join('');
+
+          document.querySelectorAll('.sync-btn').forEach((b) => {
+            b.addEventListener('click', async () => {
+              b.disabled = true;
+              try {
+                await fetch(`${API}/sync/${b.dataset.source}`, { method: 'POST' });
+              } finally {
+                b.disabled = false;
+                load();
+              }
+            });
+          });
+        } catch (e) {
+          $('sources').innerHTML = '<tr><td colspan="6">Failed to load dashboard.</td></tr>';
+        }
+      }
+
+      load();
+    })();
+  </script>
+</body>
+</html>

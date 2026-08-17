@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="./styles/colors.css" />
+<link rel="stylesheet" href="./styles/dark-mode.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advertiser Reputation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 20px; }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .header p { opacity: 0.9; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background:var(--bg-card,var(--surface,#fff)); border-radius: 10px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .card h2 { color: #333; margin-bottom: 15px; font-size: 20px; }
+        .trust-score { text-align: center; padding: 20px; }
+        .score-circle { width: 120px; height: 120px; border-radius: 50%; background: #4caf50; color: white; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; margin: 0 auto 15px; }
+        .rating-stars { color: #ffc107; font-size: 24px; }
+        .badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin: 4px; }
+        .badge-top { background: #ffd700; color: #333; }
+        .badge-trusted { background: #4caf50; color: white; }
+        .badge-recommended { background: #2196f3; color: white; }
+        .badge-premium { background: #9c27b0; color: white; }
+        .review { border-bottom: 1px solid #eee; padding: 15px 0; }
+        .review:last-child { border-bottom: none; }
+        .review-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .review-user { font-weight: bold; color: #333; }
+        .review-date { color: #999; font-size: 12px; }
+        .review-text { color: #666; line-height: 1.5; }
+        .btn { display: inline-block; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; margin: 5px; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-danger { background: #f44336; color: white; }
+        .btn-success { background: #4caf50; color: white; }
+        .btn-warning { background: #ff9800; color: white; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #333; font-weight: bold; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border:1px solid var(--border-color); border-radius: 5px; font-size: 14px; }
+        .form-group textarea { min-height: 100px; }
+        .hidden { display: none; }
+        .verification-status { padding: 10px; border-radius: 5px; margin: 10px 0; font-weight: bold; }
+        .verified { background: #e8f5e9; color: #4caf50; }
+        .pending { background: #fff3e0; color: #ff9800; }
+        .not-verified { background: #ffebee; color: #f44336; }
+        .stats-row { display: flex; gap: 20px; margin-bottom: 20px; }
+        .stat-box { flex: 1; background:var(--bg-card,var(--surface,#fff)); border-radius: 10px; padding: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .stat-box h3 { font-size: 24px; color: #667eea; }
+        .stat-box p { color: #666; font-size: 14px; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } .stats-row { flex-direction: column; } }
+    </style>
+</head>
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+    <div class="container">
+        <div class="header">
+            <h1>Advertiser Reputation</h1>
+            <p>Trust Score, Reviews, Ratings, and Badges</p>
+        </div>
+
+        <div class="form-group">
+            <label>Advertiser ID</label>
+            <input type="number" id="advertiserId" placeholder="Enter advertiser ID" value="1">
+            <button class="btn btn-primary" onclick="loadReputation()">Load Reputation</button>
+        </div>
+
+        <div id="reputationContent" class="hidden">
+            <div class="stats-row">
+                <div class="stat-box">
+                    <h3 id="trustScore">0</h3>
+                    <p>Trust Score</p>
+                </div>
+                <div class="stat-box">
+                    <h3 id="avgRating">0.0</h3>
+                    <p>Average Rating</p>
+                </div>
+                <div class="stat-box">
+                    <h3 id="reviewCount">0</h3>
+                    <p>Reviews</p>
+                </div>
+                <div class="stat-box">
+                    <h3 id="badgeCount">0</h3>
+                    <p>Badges</p>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h2>Trust Score</h2>
+                    <div class="trust-score">
+                        <div class="score-circle" id="scoreCircle">0</div>
+                        <div class="rating-stars" id="ratingStars">☆☆☆☆☆</div>
+                        <p id="verificationStatus"></p>
+                    </div>
+                    <div id="badges"></div>
+                </div>
+
+                <div class="card">
+                    <h2>Write a Review</h2>
+                    <div class="form-group">
+                        <label>Rating (1-5)</label>
+                        <select id="reviewRating">
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Good</option>
+                            <option value="3">3 - Average</option>
+                            <option value="2">2 - Poor</option>
+                            <option value="1">1 - Terrible</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Review Text</label>
+                        <textarea id="reviewText" placeholder="Write your review..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="submitReview()">Submit Review</button>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <h2>Reviews</h2>
+                <div id="reviewsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentAdvertiserId = null;
+
+        async function loadReputation() {
+            const id = document.getElementById('advertiserId').value;
+            if (!id) return alert('Please enter an advertiser ID');
+            currentAdvertiserId = id;
+
+            try {
+                const response = await fetch('/api/advertisers/' + id + '/trust-score');
+                const data = await response.json();
+                displayReputation(data);
+            } catch (err) {
+                alert('Error loading reputation: ' + err.message);
+            }
+        }
+
+        function displayReputation(data) {
+            document.getElementById('reputationContent').classList.remove('hidden');
+
+            const trustScore = data.trust_score ? data.trust_score.trust_score : 0;
+            const avgRating = data.trust_score ? data.trust_score.average_rating : 0;
+            const reviewCount = data.trust_score ? data.trust_score.review_count : 0;
+
+            document.getElementById('trustScore').textContent = Math.round(trustScore);
+            document.getElementById('avgRating').textContent = avgRating.toFixed(1);
+            document.getElementById('reviewCount').textContent = reviewCount;
+            document.getElementById('badgeCount').textContent = data.badges.length;
+
+            const circle = document.getElementById('scoreCircle');
+            circle.textContent = Math.round(trustScore);
+            circle.style.background = trustScore >= 80 ? '#4caf50' : trustScore >= 60 ? '#ff9800' : '#f44336';
+
+            document.getElementById('ratingStars').textContent = '★'.repeat(Math.round(avgRating)) + '☆'.repeat(5 - Math.round(avgRating));
+
+            const adv = data.advertiser;
+            const statusEl = document.getElementById('verificationStatus');
+            if (adv && adv.verified) {
+                statusEl.className = 'verification-status verified';
+                statusEl.textContent = '✅ Verified (' + (adv.verification_level || 'basic') + ')';
+            } else {
+                statusEl.className = 'verification-status not-verified';
+                statusEl.textContent = '❌ Not Verified';
+            }
+
+            const badgesEl = document.getElementById('badges');
+            badgesEl.innerHTML = '<h3>Badges</h3>';
+            if (data.badges.length === 0) {
+                badgesEl.innerHTML += '<p>No badges yet</p>';
+            } else {
+                data.badges.forEach(badge => {
+                    const classes = {
+                        'top_advertiser': 'badge-top',
+                        'trusted_advertiser': 'badge-trusted',
+                        'recommended_advertiser': 'badge-recommended',
+                        'premium_advertiser': 'badge-premium'
+                    };
+                    badgesEl.innerHTML += '<span class="badge ' + (classes[badge.badge_type] || 'badge-trusted') + '">' + badge.badge_name + '</span>';
+                });
+            }
+
+            const reviewsEl = document.getElementById('reviewsList');
+            reviewsEl.innerHTML = '';
+            if (data.reviews.length === 0) {
+                reviewsEl.innerHTML = '<p>No reviews yet</p>';
+            } else {
+                data.reviews.forEach(review => {
+                    reviewsEl.innerHTML += '<div class="review">' +
+                        '<div class="review-header">' +
+                            '<span class="review-user">' + review.user_name + '</span>' +
+                            '<span class="review-date">' + new Date(review.created_at).toLocaleDateString() + '</span>' +
+                        '</div>' +
+                        '<div class="rating-stars">' + '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating) + '</div>' +
+                        '<p class="review-text">' + (review.review_text || 'No text') + '</p>' +
+                    '</div>';
+                });
+            }
+        }
+
+        async function submitReview() {
+            if (!currentAdvertiserId) return alert('Please load an advertiser first');
+            const token = localStorage.getItem('token');
+            if (!token) return alert('Please login first');
+
+            const rating = document.getElementById('reviewRating').value;
+            const reviewText = document.getElementById('reviewText').value;
+
+            try {
+                const response = await fetch('/api/reviews', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({
+                        advertiser_id: currentAdvertiserId,
+                        rating: parseInt(rating),
+                        review_text: reviewText
+                    })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    alert('Review submitted successfully!');
+                    document.getElementById('reviewText').value = '';
+                    loadReputation();
+                } else {
+                    alert(data.message || 'Error submitting review');
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+
+        // Load on page load
+        loadReputation();
+    </script>
+</body>
+</html>

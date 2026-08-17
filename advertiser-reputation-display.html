@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="./styles/colors.css" />
+<link rel="stylesheet" href="./styles/dark-mode.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advertiser Reputation</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .card { background:var(--bg-card,var(--surface,#fff)); border-radius: 12px; padding: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .title { font-size: 24px; font-weight: bold; color: #333; }
+        .badge { padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 16px; }
+        .badge-excellent { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .badge-good { background: linear-gradient(135deg, #11998e, #38ef7d); color: white; }
+        .badge-average { background: linear-gradient(135deg, #f093fb, #f5576c); color: white; }
+        .badge-low { background: linear-gradient(135deg, #485563, #29323c); color: white; }
+        .score { text-align: center; margin: 20px 0; }
+        .score-value { font-size: 48px; font-weight: bold; color: #333; }
+        .score-label { font-size: 14px; color: #666; margin-top: 5px; }
+        .bar-container { background: #e0e0e0; border-radius: 10px; height: 12px; margin: 15px 0; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 10px; transition: width 0.5s ease; }
+        .bar-excellent { background: linear-gradient(90deg, #667eea, #764ba2); }
+        .bar-good { background: linear-gradient(90deg, #11998e, #38ef7d); }
+        .bar-average { background: linear-gradient(90deg, #f093fb, #f5576c); }
+        .bar-low { background: linear-gradient(90deg, #485563, #29323c); }
+        .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 20px; }
+        .metric { background: #f9f9f9; padding: 15px; border-radius: 8px; text-align: center; }
+        .metric-value { font-size: 28px; font-weight: bold; color: #333; }
+        .metric-label { font-size: 12px; color: #666; margin-top: 5px; text-transform: uppercase; }
+        .updated { text-align: center; margin-top: 20px; font-size: 12px; color: #999; }
+    </style>
+</head>
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <div class="title">Advertiser Reputation</div>
+                <div class="badge badge-excellent" id="badge">Excellent</div>
+            </div>
+            <div class="score">
+                <div class="score-value" id="score">0</div>
+                <div class="score-label">Reputation Score</div>
+            </div>
+            <div class="bar-container">
+                <div class="bar-fill bar-excellent" id="bar" style="width: 0%"></div>
+            </div>
+            <div class="metrics">
+                <div class="metric"><div class="metric-value" id="activeAds">0</div><div class="metric-label">Active Ads</div></div>
+                <div class="metric"><div class="metric-value" id="totalAds">0</div><div class="metric-label">Total Ads</div></div>
+                <div class="metric"><div class="metric-value" id="views">0</div><div class="metric-label">Views</div></div>
+                <div class="metric"><div class="metric-value" id="clicks">0</div><div class="metric-label">Clicks</div></div>
+                <div class="metric"><div class="metric-value" id="favorites">0</div><div class="metric-label">Favorites</div></div>
+            </div>
+            <div class="updated" id="updated">Last updated: Never</div>
+        </div>
+    </div>
+    <script>
+        function getTier(score) {
+            if (score >= 10000) return {text: 'Excellent', badge: 'badge-excellent', bar: 'bar-excellent'};
+            if (score >= 5000) return {text: 'Good', badge: 'badge-good', bar: 'bar-good'};
+            if (score >= 1000) return {text: 'Average', badge: 'badge-average', bar: 'bar-average'};
+            return {text: 'New', badge: 'badge-low', bar: 'bar-low'};
+        }
+        async function loadReputation(advertiserId) {
+            try {
+                const res = await fetch(`/api/advertiser/${advertiserId}/reputation`);
+                const data = await res.json();
+                if (data) {
+                    const tier = getTier(data.reputation_score || 0);
+                    document.getElementById('score').textContent = data.reputation_score || 0;
+                    document.getElementById('badge').textContent = tier.text;
+                    document.getElementById('badge').className = 'badge ' + tier.badge;
+                    const pct = Math.min((data.reputation_score || 0) / 15000 * 100, 100);
+                    document.getElementById('bar').style.width = pct + '%';
+                    document.getElementById('bar').className = 'bar-fill ' + tier.bar;
+                    document.getElementById('activeAds').textContent = data.active_ads || 0;
+                    document.getElementById('totalAds').textContent = data.total_ads || 0;
+                    document.getElementById('views').textContent = data.total_views || 0;
+                    document.getElementById('clicks').textContent = data.total_clicks || 0;
+                    document.getElementById('favorites').textContent = data.total_favorites || 0;
+                    if (data.last_calculated) {
+                        document.getElementById('updated').textContent = 'Last updated: ' + new Date(data.last_calculated).toLocaleString();
+                    }
+                }
+            } catch (e) { console.error('Error:', e); }
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            // Call with actual advertiser ID: loadReputation(1);
+        });
+    </script>
+</body>
+</html>
+</arg_value>
+<task_progress>
+- [x] Create advertiser reputation table migration
+- [x] Create application script to apply migration
+- [x] Create script to calculate reputation scores
+- [x] Create script to update reputation metrics
+- [x] Create display component for profile
+- [ ] Verify the system is working correctly
+</task_progress>
+</write_to_file></tool_call>

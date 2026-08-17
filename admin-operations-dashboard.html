@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AdsMarket — Operations Dashboard</title>
+  <style>
+    :root { --primary: #0f766e; --bg: #f8fafc; --card: #fff; --text: #0f172a; --muted: #64748b; --ok: #16a34a; --warn: #d97706; --bad: #dc2626; }
+    * { box-sizing: border-box; }
+    body { font-family: Inter, system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+    header { background: var(--primary); color: #fff; padding: 20px 24px; }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 6px 0 0; opacity: 0.9; font-size: 14px; }
+    main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: var(--card); border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .card h3 { margin: 0 0 8px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .card .val { font-size: 24px; font-weight: 700; }
+    section { margin-bottom: 28px; }
+    section h2 { font-size: 18px; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; }
+    th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    th { background: #f1f5f9; font-weight: 600; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+    .warn { color: var(--warn); }
+    .auth { background: var(--card); padding: 16px; border-radius: 10px; margin-bottom: 20px; }
+    input { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; width: 280px; }
+    button { padding: 8px 16px; background: var(--primary); color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+    .note { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AdsMarket Operations</h1>
+    <p>Read-only production operations · health, metrics, readiness, backups · no destructive actions</p>
+  </header>
+  <main>
+    <div class="auth">
+      <label>Admin JWT: </label>
+      <input type="password" id="token" placeholder="Paste admin token">
+      <button type="button" onclick="loadAll()">Load Dashboard</button>
+      <p class="note">This page only loads data. It cannot restart services, delete data, or change configuration.</p>
+    </div>
+
+    <section>
+      <h2>Health</h2>
+      <div class="grid" id="health"></div>
+    </section>
+
+    <section>
+      <h2>Metrics</h2>
+      <div class="grid" id="metrics"></div>
+    </section>
+
+    <section>
+      <h2>Readiness</h2>
+      <table>
+        <thead><tr><th>Check</th><th>Value</th></tr></thead>
+        <tbody id="readiness"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Backup status</h2>
+      <div class="grid" id="backups"></div>
+    </section>
+  </main>
+  <script>
+    function authHeaders() {
+      const t = document.getElementById('token').value.trim();
+      return t ? { Authorization: 'Bearer ' + t } : {};
+    }
+    function card(label, value, cls) {
+      return '<div class="card"><h3>' + label + '</h3><div class="val ' + (cls || '') + '">' + value + '</div></div>';
+    }
+    function yn(v) { return v ? '<span class="ok">yes</span>' : '<span class="bad">no</span>'; }
+    function statusClass(v) {
+      if (v === 'ok' || v === true) return 'ok';
+      if (v === 'disabled' || v === 'not_configured') return 'warn';
+      return 'bad';
+    }
+    async function loadAll() {
+      const headers = authHeaders();
+      const [health, metrics, readiness, backups] = await Promise.all([
+        fetch('/api/admin/system/health', { headers }).then((r) => r.json()),
+        fetch('/api/admin/system/metrics', { headers }).then((r) => r.json()),
+        fetch('/api/admin/system/readiness', { headers }).then((r) => r.json()),
+        fetch('/api/admin/system/backups', { headers }).then((r) => r.json())
+      ]);
+      document.getElementById('health').innerHTML = [
+        card('Database', health.database, statusClass(health.database)),
+        card('Redis', health.redis, statusClass(health.redis)),
+        card('Meilisearch', health.meilisearch, statusClass(health.meilisearch)),
+        card('Uptime (s)', health.uptime),
+        card('Memory RSS (MB)', health.memory_usage && health.memory_usage.rss_mb),
+        card('Node', health.node_version)
+      ].join('');
+      document.getElementById('metrics').innerHTML = [
+        card('Users', metrics.users_count),
+        card('Advertisers', metrics.advertisers_count),
+        card('Ads', metrics.ads_count),
+        card('Conversations', metrics.conversations_count),
+        card('Reports', metrics.reports_count),
+        card('Verification requests', metrics.verification_requests_count)
+      ].join('');
+      const readyRows = [
+        ['ssl_configured', readiness.ssl_configured],
+        ['redis_available', readiness.redis_available],
+        ['meilisearch_available', readiness.meilisearch_available],
+        ['smtp_configured', readiness.smtp_configured],
+        ['meta_token_present', readiness.meta_token_present],
+        ['google_key_present', readiness.google_key_present]
+      ].map((row) => '<tr><td>' + row[0] + '</td><td>' + yn(row[1]) + '</td></tr>').join('');
+      document.getElementById('readiness').innerHTML = readyRows;
+      document.getElementById('backups').innerHTML = [
+        card('Latest backup', backups.latest_backup_at || 'none'),
+        card('Status', backups.backup_status, backups.backup_status === 'ok' ? 'ok' : 'warn'),
+        card('Retention count', backups.retention_count)
+      ].join('');
+    }
+  </script>
+</body>
+</html>

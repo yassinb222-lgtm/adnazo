@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إنشاء الإعلان</title>
+  <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+  <style>
+    .creator-card { background:var(--bg-card,var(--surface,#fff)); border-radius:24px; padding:24px; box-shadow:0 16px 36px rgba(15,23,42,.08); }
+    .creator-grid { display:grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap:16px; }
+    .field { display:flex; flex-direction:column; gap:8px; }
+    .field label { font-weight:700; color:#425466; }
+    .field input, .field select, .field textarea { border:1px solid #dbe4ee; border-radius:14px; padding:10px 12px; }
+    .field textarea { min-height:120px; resize:vertical; }
+    .preview { border:1px dashed #cbd5e1; border-radius:18px; padding:16px; background:var(--bg-secondary); margin-top:16px; }
+    .preview img { max-width:180px; border-radius:12px; margin:8px 0; }
+    .toolbar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+    .toggle-btn { border:1px solid #dbe4ee; background:var(--bg-card,var(--surface,#fff)); padding:10px 14px; border-radius:999px; cursor:pointer; }
+    .toggle-btn.active { background:#635BFF; color:white; }
+    @media (max-width: 760px) { .creator-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body class="dashboard-page"><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-logo">نظام إنشاء الإعلان</div>
+        <p>إضافة إعلان مع رفع الصور والفيديو، المعاينة، الحفظ التلقائي، والمسودة والنشر.</p>
+      </div>
+      <nav class="main-nav">
+        <a href="advertiser-dashboard-v2.html">لوحة المعلن</a>
+        <a href="index.html">الرئيسية</a>
+      </nav>
+    </header>
+
+    <main style="margin-top:24px;">
+      <section class="creator-card">
+        <div class="toolbar">
+          <button class="toggle-btn active" id="draftBtn" onclick="setMode('draft')">مسودة</button>
+          <button class="toggle-btn" id="publishBtn" onclick="setMode('publish')">نشر</button>
+          <button class="btn-primary" onclick="saveAd(true)">حفظ تلقائي</button>
+        </div>
+
+        <form id="adCreatorForm" class="creator-grid">
+          <div class="field">
+            <label>اسم المنتج</label>
+            <input name="product_name" required />
+          </div>
+          <div class="field">
+            <label>عنوان الإعلان</label>
+            <input name="advertisement_title" required />
+          </div>
+          <div class="field" style="grid-column:1 / -1;">
+            <label>الوصف</label>
+            <textarea name="description"></textarea>
+          </div>
+          <div class="field">
+            <label>صور المنتج</label>
+            <input type="file" name="images" multiple accept="image/*" />
+          </div>
+          <div class="field">
+            <label>فيديو المنتج</label>
+            <input type="file" name="video" accept="video/*" />
+          </div>
+          <div class="field">
+            <label>منصة المصدر</label>
+            <select name="platform_source">
+              <option>Facebook</option>
+              <option>Instagram</option>
+              <option>TikTok</option>
+              <option>YouTube</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>الدولة</label>
+            <input name="country" />
+          </div>
+          <div class="field">
+            <label>المدينة</label>
+            <input name="city" />
+          </div>
+          <div class="field">
+            <label>الفئة</label>
+            <input name="category" />
+          </div>
+          <div class="field">
+            <label>العلامة التجارية</label>
+            <input name="brand" />
+          </div>
+          <div class="field">
+            <label>الجنس المستهدف</label>
+            <select name="gender_target">
+              <option value="all">الكل</option>
+              <option value="male">ذكور</option>
+              <option value="female">إناث</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column:1 / -1;">
+            <label>رابط الموقع</label>
+            <input name="website_link" type="url" />
+          </div>
+          <div class="field" style="grid-column:1 / -1; display:flex; justify-content:flex-end; gap:10px;">
+            <button class="btn secondary" type="button" onclick="saveAd(false)">حفظ كمسودة</button>
+            <button class="btn-primary" type="submit">نشر الآن</button>
+          </div>
+        </form>
+
+        <div class="preview" id="previewBox">
+          <h3>معاينة الإعلان</h3>
+          <p>سيظهر هنا عرض سريع للإعلان قبل النشر.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = 'login.html';
+    }
+    let currentMode = 'draft';
+    let currentAdId = null;
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('draftBtn').classList.toggle('active', mode === 'draft');
+      document.getElementById('publishBtn').classList.toggle('active', mode === 'publish');
+    }
+
+    function collectFormData() {
+      const form = document.getElementById('adCreatorForm');
+      const data = new FormData(form);
+      data.set('mode', currentMode);
+      if (currentAdId) data.set('id', currentAdId);
+      return data;
+    }
+
+    function updatePreview() {
+      const form = document.getElementById('adCreatorForm');
+      const product = form.product_name.value || 'اسم المنتج';
+      const title = form.advertisement_title.value || 'عنوان الإعلان';
+      const description = form.description.value || 'وصف الإعلان';
+      document.getElementById('previewBox').innerHTML = `
+        <h3>${title}</h3>
+        <p><strong>المنتج:</strong> ${product}</p>
+        <p>${description}</p>
+        <p><strong>المنصة:</strong> ${form.platform_source.value || '-'}</p>
+        <p><strong>المدينة:</strong> ${form.city.value || '-'} | <strong>الدولة:</strong> ${form.country.value || '-'}</p>
+        <p><strong>الجنس المستهدف:</strong> ${form.gender_target.value === 'male' ? 'ذكور' : form.gender_target.value === 'female' ? 'إناث' : 'الكل'}</p>
+      `;
+    }
+
+    document.getElementById('adCreatorForm').addEventListener('input', updatePreview);
+    document.getElementById('adCreatorForm').addEventListener('change', updatePreview);
+
+    async function saveAd(autoSave = false) {
+      const formData = collectFormData();
+      const res = await fetch('/api/advertiser/ads/create', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData
+      });
+      const result = await res.json();
+      if (res.ok) {
+        currentAdId = result.id;
+        const label = autoSave ? 'تم الحفظ تلقائياً' : (currentMode === 'draft' ? 'تم حفظ المسودة' : 'تم النشر');
+        alert(label);
+      } else {
+        alert(result.error || 'حدث خطأ');
+      }
+    }
+
+    document.getElementById('adCreatorForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (currentMode === 'publish') {
+        await saveAd(false);
+        if (currentAdId) {
+          const res = await fetch(`/api/advertiser/ads/${currentAdId}/publish`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+          const result = await res.json();
+          alert(res.ok ? 'تم نشر الإعلان' : (result.error || 'فشل النشر'));
+        }
+      } else {
+        await saveAd(false);
+      }
+    });
+
+    setInterval(() => {
+      if (currentAdId) {
+        saveAd(true);
+      }
+    }, 15000);
+
+    updatePreview();
+  </script>
+</body>
+</html>

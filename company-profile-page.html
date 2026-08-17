@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="./styles/colors.css" />
+<link rel="stylesheet" href="./styles/dark-mode.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Profile</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background:var(--bg-card,var(--surface,#fff)); padding: 30px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .logo { width: 100px; height: 100px; border-radius: 12px; object-fit: cover; margin-bottom: 15px; }
+        .company-name { font-size: 28px; font-weight: bold; color: #333; margin-bottom: 10px; }
+        .verified-badge { display: inline-block; background: #4caf50; color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-left: 10px; }
+        .description { color: #666; margin: 15px 0; line-height: 1.6; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
+        .info-item { background: #f9f9f9; padding: 12px; border-radius: 8px; }
+        .info-label { font-size: 12px; color: #999; text-transform: uppercase; margin-bottom: 4px; }
+        .info-value { font-size: 14px; color: #333; font-weight: 500; }
+        .section { background:var(--bg-card,var(--surface,#fff)); padding: 25px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .section-title { font-size: 20px; font-weight: bold; color: #333; margin-bottom: 20px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
+        .stat-item { text-align: center; padding: 15px; background: #f9f9f9; border-radius: 8px; }
+        .stat-value { font-size: 28px; font-weight: bold; color: #333; }
+        .stat-label { font-size: 12px; color: #666; margin-top: 5px; }
+        .ads-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        .ad-card { border: 1px solid #e0e0e0; border-radius: 8px; padding: 15px; }
+        .ad-title { font-weight: bold; color: #333; margin-bottom: 8px; }
+        .ad-desc { font-size: 13px; color: #666; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+        .product-card { border: 1px solid #e0e0e0; border-radius: 8px; padding: 15px; }
+        .product-name { font-weight: bold; color: #333; margin-bottom: 5px; }
+        .product-price { font-size: 16px; font-weight: bold; color: #4caf50; }
+        .reputation-score { font-size: 32px; font-weight: bold; color: #333; }
+        .reputation-label { font-size: 12px; color: #666; }
+        .back-btn { display: inline-block; background: #2196f3; color: white; padding: 8px 20px; border-radius: 6px; text-decoration: none; margin-bottom: 15px; }
+    </style>
+</head>
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+    <div class="container" id="profileContainer">
+        <a href="/" class="back-btn">← Back to Directory</a>
+        <div class="header" id="companyHeader">
+            <img class="logo" id="companyLogo" src="/placeholder-logo.png" alt="Company Logo">
+            <div class="company-name" id="companyName">Loading...</div>
+            <div class="description" id="companyDescription"></div>
+            <div class="info-grid" id="companyInfo">
+                <div class="info-item"><div class="info-label">Website</div><div class="info-value" id="companyWebsite">-</div></div>
+                <div class="info-item"><div class="info-label">Country</div><div class="info-value" id="companyCountry">-</div></div>
+                <div class="info-item"><div class="info-label">City</div><div class="info-value" id="companyCity">-</div></div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-title">Statistics</div>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-item"><div class="stat-value" id="totalAds">0</div><div class="stat-label">Total Ads</div></div>
+                <div class="stat-item"><div class="stat-value" id="activeAds">0</div><div class="stat-label">Active Ads</div></div>
+                <div class="stat-item"><div class="stat-value" id="totalViews">0</div><div class="stat-label">Views</div></div>
+                <div class="stat-item"><div class="stat-value" id="totalClicks">0</div><div class="stat-label">Clicks</div></div>
+                <div class="stat-item"><div class="stat-value" id="totalFavorites">0</div><div class="stat-label">Favorites</div></div>
+                <div class="stat-item"><div class="stat-value" id="reputationScore">0</div><div class="stat-label">Reputation Score</div></div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-title">Products</div>
+            <div class="products-grid" id="productsGrid"></div>
+        </div>
+        <div class="section">
+            <div class="section-title">Advertisements</div>
+            <div class="ads-grid" id="adsGrid"></div>
+        </div>
+    </div>
+    <script>
+        async function loadCompanyProfile(companyId) {
+            try {
+                const response = await fetch(`/api/company/${companyId}`);
+                const data = await response.json();
+                if (!data) return;
+                document.getElementById('companyName').textContent = data.company_name || 'Unknown Company';
+                if (data.verified) {
+                    const badge = document.createElement('span');
+                    badge.className = 'verified-badge';
+                    badge.textContent = '✓ Verified';
+                    document.getElementById('companyName').appendChild(badge);
+                }
+                document.getElementById('companyDescription').textContent = data.description || 'No description available.';
+                document.getElementById('companyWebsite').textContent = data.website || '-';
+                document.getElementById('companyCountry').textContent = data.country || '-';
+                document.getElementById('companyCity').textContent = data.city || '-';
+                if (data.logo_url) document.getElementById('companyLogo').src = data.logo_url;
+                document.getElementById('totalAds').textContent = data.stats?.total_ads || 0;
+                document.getElementById('activeAds').textContent = data.stats?.active_ads || 0;
+                document.getElementById('totalViews').textContent = data.stats?.total_views || 0;
+                document.getElementById('totalClicks').textContent = data.stats?.total_clicks || 0;
+                document.getElementById('totalFavorites').textContent = data.stats?.total_favorites || 0;
+                document.getElementById('reputationScore').textContent = data.reputation_score || 0;
+                const productsGrid = document.getElementById('productsGrid');
+                productsGrid.innerHTML = '';
+                (data.products || []).forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    card.innerHTML = '<div class="product-name">' + (p.name || 'Product') + '</div><div class="product-price">' + (p.price || '0') + ' ' + (p.currency || '') + '</div>';
+                    productsGrid.appendChild(card);
+                });
+                const adsGrid = document.getElementById('adsGrid');
+                adsGrid.innerHTML = '';
+                (data.ads || []).forEach(ad => {
+                    const card = document.createElement('div');
+                    card.className = 'ad-card';
+                    card.innerHTML = '<div class="ad-title">' + (ad.title || 'Ad') + '</div><div class="ad-desc">' + (ad.description || '') + '</div>';
+                    adsGrid.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error loading company profile:', error);
+            }
+        }
+        const urlParams = new URLSearchParams(window.location.search);
+        const companyId = urlParams.get('id') || 1;
+        loadCompanyProfile(companyId);
+    </script>
+</body>
+</html>
+</arg_value></tool_call>

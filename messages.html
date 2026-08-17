@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الرسائل - سوق الإعلانات</title>
+    <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+    <style>
+        .messaging-container {
+            display: flex;
+            height: calc(100vh - 80px);
+            max-width: 1400px;
+            margin: 20px auto;
+            background:var(--bg-card,var(--surface,#fff));
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .conversations-sidebar {
+            width: 350px;
+            border-left: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+        }
+
+        .conversations-header {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            background:var(--bg-card,var(--surface,#fff));
+        }
+
+        .conversations-header h2 {
+            margin: 0 0 10px 0;
+            font-size: 20px;
+            color: #333;
+        }
+
+        .conversation-search {
+            width: 100%;
+            padding: 10px;
+            border:1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .conversations-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .conversation-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .conversation-item:hover {
+            background: #f0f0f0;
+        }
+
+        .conversation-item.active {
+            background: #e3f2fd;
+            border-right: 3px solid #2196F3;
+        }
+
+        .conversation-item.unread {
+            background: #fff3e0;
+        }
+
+        .conversation-user {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        .conversation-preview {
+            color: #666;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .conversation-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .conversation-time {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .unread-badge {
+            background: #f44336;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background:var(--bg-card,var(--surface,#fff));
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            background:var(--bg-card,var(--surface,#fff));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-header h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.sent {
+            align-items: flex-end;
+        }
+
+        .message.received {
+            align-items: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 60%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .message.sent .message-bubble {
+            background: #2196F3;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received .message-bubble {
+            background:var(--bg-card,var(--surface,#fff));
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .message-attachment {
+            margin-top: 8px;
+            max-width: 300px;
+        }
+
+        .message-attachment img {
+            max-width: 100%;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .message-attachment a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .message.received .message-attachment a {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+            padding: 0 8px;
+        }
+
+        .message.sent .message-time {
+            color: #666;
+        }
+
+        .chat-input-area {
+            padding: 15px 20px;
+            border-top: 1px solid #e0e0e0;
+            background:var(--bg-card,var(--surface,#fff));
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border:1px solid var(--border-color);
+            border-radius: 20px;
+            resize: none;
+            font-family: inherit;
+            font-size: 14px;
+            max-height: 120px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: #f0f0f0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .btn-icon:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-send {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-send:hover {
+            background: #1976D2;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .attachment-preview {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+            display: none;
+        }
+
+        .attachment-preview.active {
+            display: block;
+        }
+
+        .attachment-preview-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .attachment-preview img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .attachment-info {
+            flex: 1;
+        }
+
+        .attachment-name {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .attachment-size {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .btn-remove-attachment {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .new-message-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #2196F3;
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .new-message-btn:hover {
+            background: #1976D2;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background:var(--bg-card,var(--surface,#fff));
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .user-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .user-item {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-item:hover {
+            background: #f5f5f5;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #2196F3;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .user-email {
+            font-size: 12px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .conversations-sidebar {
+                width: 100%;
+                position: absolute;
+                z-index: 10;
+                background:var(--bg-card,var(--surface,#fff));
+            }
+
+            .conversations-sidebar.hidden {
+                display: none;
+            }
+
+            .message-bubble {
+                max-width: 80%;
+            }
+        }
+    </style>
+</head>
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>سوق الإعلانات</h1>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">الرئيسية</a>
+            <a href="ads_market.html">الإعلانات</a>
+            <a href="messages.html" class="active">الرسائل</a>
+            <a href="dashboard.html">لوحة التحكم</a>
+        </div>
+        <div class="nav-user">
+            <span id="userName">مرحباً</span>
+            <button onclick="logout()" class="btn-logout">تسجيل خروج</button>
+        </div>
+    </nav>
+
+    <div class="messaging-container">
+        <!-- Conversations Sidebar -->
+        <div class="conversations-sidebar">
+            <div class="conversations-header">
+                <h2>المحادثات</h2>
+                <input type="text" class="conversation-search" placeholder="بحث في المحادثات..." id="conversationSearch">
+            </div>
+            <div class="conversations-list" id="conversationsList">
+                <!-- Conversations will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area" id="chatArea">
+            <div class="empty-state" id="emptyState">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <p>اختر محادثة للبدء</p>
+            </div>
+
+            <div class="chat-header" id="chatHeader" style="display: none;">
+                <div class="chat-header-info">
+                    <div class="user-avatar" id="chatUserAvatar">U</div>
+                    <div>
+                        <h3 id="chatUserName">اسم المستخدم</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages" style="display: none;">
+                <!-- Messages will be loaded here -->
+            </div>
+
+            <div class="attachment-preview" id="attachmentPreview">
+                <div class="attachment-preview-content">
+                    <img id="previewImage" src="" alt="">
+                    <div class="attachment-info">
+                        <div class="attachment-name" id="previewFileName">filename.jpg</div>
+                        <div class="attachment-size" id="previewFileSize">0 KB</div>
+                    </div>
+                    <button class="btn-remove-attachment" onclick="removeAttachment()">إزالة</button>
+                </div>
+            </div>
+
+            <div class="chat-input-area" id="chatInputArea" style="display: none;">
+                <div class="chat-input-wrapper">
+                    <input type="file" id="fileInput" style="display: none;" accept="image/*,.pdf,.doc,.docx,.txt">
+                    <button class="btn-icon" onclick="document.getElementById('fileInput').click()" title="إرفاق ملف">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                        </svg>
+                    </button>
+                    <textarea class="chat-input" id="messageInput" placeholder="اكتب رسالة..." rows="1"></textarea>
+                    <button class="btn-icon btn-send" onclick="sendMessage()" title="إرسال">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="new-message-btn" onclick="openNewMessageModal()" title="رسالة جديدة">+</button>
+
+    <!-- New Message Modal -->
+    <div class="modal" id="newMessageModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>رسالة جديدة</h3>
+                <button class="close-modal" onclick="closeNewMessageModal()">&times;</button>
+            </div>
+            <input type="text" class="conversation-search" placeholder="بحث عن مستخدم..." id="userSearch" style="margin-bottom: 15px;">
+            <div class="user-list" id="userList">
+                <!-- Users will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentConversation = null;
+        let currentAttachment = null;
+        let authToken = localStorage.getItem('token');
+        let currentUserId = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!authToken) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Get current user info
+            const tokenData = JSON.parse(atob(authToken.split('.')[1]));
+            currentUserId = tokenData.id;
+
+            loadConversations();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Enter key to send message
+            document.getElementById('messageInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // File input change
+            document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+
+            // Conversation search
+            document.getElementById('conversationSearch').addEventListener('input', (e) => {
+                filterConversations(e.target.value);
+            });
+
+            // User search in modal
+            document.getElementById('userSearch').addEventListener('input', (e) => {
+                searchUsers(e.target.value);
+            });
+        }
+
+        async function loadConversations() {
+            try {
+                const response = await fetch('/api/messages/conversations', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to load conversations');
+
+                const conversations = await response.json();
+                displayConversations(conversations);
+            } catch (error) {
+                console.error('Error loading conversations:', error);
+                showNotification('خطأ في تحميل المحادثات', 'error');
+            }
+        }
+
+        function displayConversations(conversations) {
+            const container = document.getElementById('conversationsList');
+            
+            if (conversations.length === 0) {
+                container.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">لا توجد محادثات</div>';
+                return;
+            }
+
+            container.innerHTML = conversations.map(conv => `
+                <div class="conversation-item ${conv.unread_count > 0 ? 'unread' : ''}" 
+                     onclick="openConversation(${conv.id}, '${conv.other_user_name}', ${conv.other_user_id})">
+                    <div class="conversation-user">${conv.other_user_name}</div>
+                    <div class="conversation-preview">${conv.last_message || 'لا توجد رسائل'}</div>
+                    <div class="conversation-meta">
+                        <span class="conversation-time">${formatTime(conv.last_message_at)}</span>
+                        ${conv.unread_count > 0 ? `<span class="unread-badge">${conv.unread_count}</span>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function openConversation(conversationId, userName, userId) {
+            currentConversation = { id: conversationId, userId, userName };
+            
+            // Update UI
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('chatHeader').style.display = 'flex';
+            document.getElementById('chatMessages').style.display = 'block';
+            document.getElementById('chatInputArea').style.display = 'block';
+            document.getElementById('chatUserName').textContent = userName;
+            document.getElementById('chatUserAvatar').textContent = userName.charAt(0).toUpperCase();
+
+            // Mark conversation as active
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.conversation-item').classList.add('active');
+
+            await loadMessages(conversationId);
+        }
+
+        async function loadMessages(conversationId) {
+            try {
+                const response = await fetch(`/api/messages/conversation/${conversationId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to load messages');
+
+                const messages = await response.json();
+                displayMessages(messages);
+            } catch (error) {
+                console.error('Error loading messages:', error);
+                showNotification('خطأ في تحميل الرسائل', 'error');
+            }
+        }
+
+        function displayMessages(messages) {
+            const container = document.getElementById('chatMessages');
+            
+            if (messages.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #999; padding: 40px;">لا توجد رسائل</div>';
+                return;
+            }
+
+            container.innerHTML = messages.map(msg => {
+                const isSent = msg.sender_id === currentUserId;
+                return `
+                    <div class="message ${isSent ? 'sent' : 'received'}">
+                        <div class="message-bubble">
+                            ${escapeHtml(msg.message)}
+                            ${msg.attachment_type && msg.attachment_type !== 'none' ? renderAttachment(msg) : ''}
+                        </div>
+                        <div class="message-time">${formatDateTime(msg.created_at)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function renderAttachment(msg) {
+            if (msg.attachment_type === 'image') {
+                return `
+                    <div class="message-attachment">
+                        <img src="${msg.attachment_url}" alt="صورة" onclick="window.open('${msg.attachment_url}', '_blank')">
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="message-attachment">
+                        <a href="${msg.attachment_url}" download="${msg.attachment_name}">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                            </svg>
+                            <span>${msg.attachment_name}</span>
+                        </a>
+                    </div>
+                `;
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message && !currentAttachment) return;
+            if (!currentConversation) return;
+
+            try {
+                const formData = new FormData();
+                formData.append('receiver_id', currentConversation.userId);
+                formData.append('message', message);
+
+                if (currentAttachment) {
+                    formData.append('attachment_type', currentAttachment.type);
+                    formData.append('attachment_url', currentAttachment.url);
+                    formData.append('attachment_name', currentAttachment.name);
+                }
+
+                const response = await fetch('/api/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error('Failed to send message');
+
+                // Clear input and attachment
+                input.value = '';
+                removeAttachment();
+
+                // Reload messages
+                await loadMessages(currentConversation.id);
+                await loadConversations();
+            } catch (error) {
+                console.error('Error sending message:', error);
+                showNotification('خطأ في إرسال الرسالة', 'error');
+            }
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const isImage = file.type.startsWith('image/');
+                currentAttachment = {
+                    type: isImage ? 'image' : 'file',
+                    url: event.target.result,
+                    name: file.name,
+                    size: file.size
+                };
+
+                // Show preview
+                const preview = document.getElementById('attachmentPreview');
+                preview.classList.add('active');
+
+                if (isImage) {
+                    document.getElementById('previewImage').src = event.target.result;
+                    document.getElementById('previewImage').style.display = 'block';
+                    document.getElementById('previewFileName').textContent = file.name;
+                } else {
+                    document.getElementById('previewImage').style.display = 'none';
+                    document.getElementById('previewFileName').textContent = file.name;
+                }
+
+                document.getElementById('previewFileSize').textContent = formatFileSize(file.size);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeAttachment() {
+            currentAttachment = null;
+            document.getElementById('attachmentPreview').classList.remove('active');
+            document.getElementById('fileInput').value = '';
+        }
+
+        function openNewMessageModal() {
+            document.getElementById('newMessageModal').classList.add('active');
+            loadUsers();
+        }
+
+        function closeNewMessageModal() {
+            document.getElementById('newMessageModal').classList.remove('active');
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch('/api/admin/users', {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to load users');
+
+                const users = await response.json();
+                displayUsers(users);
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        function displayUsers(users) {
+            const container = document.getElementById('userList');
+            container.innerHTML = users.map(user => `
+                <div class="user-item" onclick="startConversation(${user.id}, '${user.full_name}')">
+                    <div class="user-avatar">${user.full_name.charAt(0).toUpperCase()}</div>
+                    <div class="user-info">
+                        <div class="user-name">${user.full_name}</div>
+                        <div class="user-email">${user.email}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function startConversation(userId, userName) {
+            closeNewMessageModal();
+            
+            // Create or get conversation
+            try {
+                const response = await fetch('/api/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        receiver_id: userId,
+                        message: ''
+                    })
+                });
+
+                if (!response.ok) throw new Error('Failed to start conversation');
+
+                const message = await response.json();
+                await loadConversations();
+                
+                // Open the conversation
+                setTimeout(() => {
+                    const convElement = document.querySelector(`[onclick*="${message.conversation_id}"]`);
+                    if (convElement) {
+                        convElement.click();
+                    }
+                }, 500);
+            } catch (error) {
+                console.error('Error starting conversation:', error);
+                showNotification('خطأ في بدء المحادثة', 'error');
+            }
+        }
+
+        function searchUsers(query) {
+            const items = document.querySelectorAll('.user-item');
+            items.forEach(item => {
+                const name = item.querySelector('.user-name').textContent.toLowerCase();
+                const email = item.querySelector('.user-email').textContent.toLowerCase();
+                const matches = name.includes(query.toLowerCase()) || email.includes(query.toLowerCase());
+                item.style.display = matches ? 'flex' : 'none';
+            });
+        }
+
+        function filterConversations(query) {
+            const items = document.querySelectorAll('.conversation-item');
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(query.toLowerCase()) ? 'block' : 'none';
+            });
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+            if (days === 0) {
+                return date.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+            } else if (days === 1) {
+                return 'أمس';
+            } else if (days < 7) {
+                return `منذ ${days} أيام`;
+            } else {
+                return date.toLocaleDateString('ar-SA');
+            }
+        }
+
+        function formatDateTime(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleString('ar-SA', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showNotification(message, type = 'info') {
+            // Simple notification - can be enhanced
+            alert(message);
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

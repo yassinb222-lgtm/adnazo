@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PWA Dashboard - Adnazo</title>
+    <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+    <style>
+        .pwa-dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .pwa-dashboard h1 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background:var(--bg-card,var(--surface,#fff));
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-top: 4px solid #635BFF;
+        }
+        .stat-card.orange { border-top-color: #fd7e14; }
+        .stat-card.green { border-top-color: #16A34A; }
+        .stat-card.purple { border-top-color: #6f42c1; }
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+        }
+        .stat-card .stat-sub {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 0.25rem;
+        }
+        .dashboard-section {
+            background:var(--bg-card,var(--surface,#fff));
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        .dashboard-section h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        .chart-container {
+            display: flex;
+            align-items: flex-end;
+            height: 200px;
+            gap: 8px;
+            padding-top: 1rem;
+        }
+        .chart-bar {
+            flex: 1;
+            background: #635BFF;
+            border-radius: 6px 6px 0 0;
+            min-height: 4px;
+            position: relative;
+            transition: height 0.3s;
+        }
+        .chart-bar .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            white-space: nowrap;
+            color: #666;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th, .data-table td {
+            padding: 0.75rem;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+        }
+        .data-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .badge-success { background: #d1e7dd; color: #16A34A; }
+        .badge-info { background: #cfe2ff; color: #635BFF; }
+        .badge-warning { background: #fff3cd; color: #F59E0B; }
+        .badge-secondary { background: #e2e3e5; color: #6c757d; }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #888;
+        }
+        .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+        @media (max-width: 600px) {
+            .pwa-dashboard { padding: 1rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+    <div class="page-shell">
+        <header class="topbar">
+            <div class="brand-block">
+                <div class="brand-logo">Adnazo</div>
+                <p>لوحة تحكم PWA</p>
+            </div>
+            <nav class="main-nav">
+                <a href="index.html">الرئيسية</a>
+                <a href="dashboard.html">اللوحة الرئيسية</a>
+                <a href="admin-dashboard.html">لوحة المدير</a>
+                <a href="pwa-dashboard.html" class="active">لوحة PWA</a>
+            </nav>
+        </header>
+
+        <main class="pwa-dashboard">
+            <h1>📱 لوحة تحكم التطبيق (PWA)</h1>
+
+            <div class="stats-grid" id="summaryStats">
+                <div class="stat-card">
+                    <h3>الأجهزة المثبتة</h3>
+                    <div class="stat-value" id="statTotalDevices">0</div>
+                    <div class="stat-sub" id="statDeviceSub">جاري التحميل...</div>
+                </div>
+                <div class="stat-card orange">
+                    <h3>مشتركي الإشعارات</h3>
+                    <div class="stat-value" id="statPushSubscribers">0</div>
+                    <div class="stat-sub" id="statPushSub">جاري التحميل...</div>
+                </div>
+                <div class="stat-card green">
+                    <h3>زوار الموبايل</h3>
+                    <div class="stat-value" id="statMobileTraffic">0</div>
+                    <div class="stat-sub" id="statTrafficSub">جاري التحميل...</div>
+                </div>
+                <div class="stat-card purple">
+                    <h3>الجلسات الفريدة</h3>
+                    <div class="stat-value" id="statUniqueSessions">0</div>
+                    <div class="stat-sub" id="statSessionSub">جاري التحميل...</div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>الزوار حسب اليوم (آخر 7 أيام)</h2>
+                <div id="trafficChart" class="chart-container"></div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>الزوار حسب المنصة</h2>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>المنصة</th>
+                                <th>عدد الزيارات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="platformTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>الأجهزة المثبتة حديثاً</h2>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>الجهاز</th>
+                                <th>المنصة</th>
+                                <th>المتصفح</th>
+                                <th>شاشة</th>
+                                <th>تاريخ التثبيت</th>
+                            </tr>
+                        </thead>
+                        <tbody id="devicesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>آخر الإشعارات المرسلة</h2>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>النوع</th>
+                                <th>العنوان</th>
+                                <th>الحالة</th>
+                                <th>التاريخ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pushLogsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        async function loadDashboard() {
+            try {
+                const res = await fetch('/api/pwa/dashboard');
+                const data = await res.json();
+                
+                // Update summary stats
+                document.getElementById('statTotalDevices').textContent = data.summary.installedDevices.total;
+                document.getElementById('statDeviceSub').textContent = 
+                    `${data.summary.installedDevices.mobile} mobile, ${data.summary.installedDevices.tablet} tablet, ${data.summary.installedDevices.desktop} desktop`;
+                
+                document.getElementById('statPushSubscribers').textContent = data.summary.pushSubscribers.total;
+                document.getElementById('statPushSub').textContent = 
+                    `${data.summary.pushSubscribers.active} active, ${data.summary.pushSubscribers.platforms} platforms`;
+                
+                document.getElementById('statMobileTraffic').textContent = data.summary.mobileTraffic.totalVisits;
+                document.getElementById('statTrafficSub').textContent = 
+                    `${data.summary.mobileTraffic.mobile} mobile, ${data.summary.mobileTraffic.tablet} tablet`;
+                
+                document.getElementById('statUniqueSessions').textContent = data.summary.mobileTraffic.uniqueSessions;
+                document.getElementById('statSessionSub').textContent = 
+                    `${data.summary.mobileTraffic.uniqueUsers} unique users`;
+
+                // Render traffic chart
+                renderTrafficChart(data.trafficByDay);
+
+                // Render platform table
+                renderPlatformTable(data.trafficByPlatform);
+
+                // Render devices table
+                renderDevicesTable(data.recentDevices);
+
+                // Render push logs
+                renderPushLogs(data.recentPushLogs);
+
+            } catch (err) {
+                console.error('Failed to load dashboard:', err);
+                document.getElementById('statDeviceSub').textContent = 'تعذر التحميل';
+                document.getElementById('statPushSub').textContent = 'تعذر التحميل';
+                document.getElementById('statTrafficSub').textContent = 'تعذر التحميل';
+            }
+        }
+
+        function renderTrafficChart(days) {
+            const container = document.getElementById('trafficChart');
+            if (!days || days.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="icon">📊</div><p>لا توجد بيانات زيارات بعد</p></div>';
+                return;
+            }
+
+            const maxVisits = Math.max(...days.map(d => d.visits), 1);
+            container.innerHTML = days.map(d => {
+                const height = Math.max((d.visits / maxVisits) * 100, 4);
+                return `
+                    <div class="chart-bar" style="height: ${height}%">
+                        <div class="bar-label">${d.date} (${d.visits})</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPlatformTable(platforms) {
+            const tbody = document.getElementById('platformTable');
+            if (!platforms || platforms.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="2" class="empty-state">لا توجد بيانات</td></tr>';
+                return;
+            }
+            tbody.innerHTML = platforms.map(p => `
+                <tr>
+                    <td>${escapeHtml(p.platform)}</td>
+                    <td>${p.count}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderDevicesTable(devices) {
+            const tbody = document.getElementById('devicesTable');
+            if (!devices || devices.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">لا توجد أجهزة مثبتة بعد</td></tr>';
+                return;
+            }
+            tbody.innerHTML = devices.map(d => `
+                <tr>
+                    <td>${escapeHtml(d.device_type || 'Unknown')}</td>
+                    <td>${escapeHtml(d.platform || 'Unknown')}</td>
+                    <td>${escapeHtml(d.browser || 'Unknown')}</td>
+                    <td>${escapeHtml(d.screen_size || 'Unknown')}</td>
+                    <td>${formatDate(d.created_at)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPushLogs(logs) {
+            const tbody = document.getElementById('pushLogsTable');
+            if (!logs || logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">لا توجد إشعارات مرسلة بعد</td></tr>';
+                return;
+            }
+            tbody.innerHTML = logs.map(log => `
+                <tr>
+                    <td><span class="badge badge-info">${escapeHtml(log.notification_type || 'general')}</span></td>
+                    <td>${escapeHtml(log.title || '')}</td>
+                    <td><span class="badge ${log.status === 'success' ? 'badge-success' : 'badge-warning'}">${escapeHtml(log.status || 'queued')}</span></td>
+                    <td>${formatDate(log.sent_at)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '—';
+            try {
+                return new Date(dateStr).toLocaleString();
+            } catch {
+                return dateStr;
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '—';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Load dashboard on page load
+        loadDashboard();
+    </script>
+</body>
+</html>
+</write_to_file>
+</｜｜DSML｜｜>

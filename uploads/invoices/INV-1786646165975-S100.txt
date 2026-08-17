@@ -1,0 +1,11 @@
+=== ADNAZO INVOICE ===
+Order: ADN-1786646165975-6JBIA
+Date: 2026-08-13T18:36:05.975Z
+--- Items ---
+O18 x1 @ 38 = 38
+--- Tax Summary ---
+Subtotal: 38
+Tax (20%): 7.6
+Shipping: 25
+Discount: -0
+TOTAL: 70.6

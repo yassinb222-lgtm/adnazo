@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سجل إصدارات الإعلان</title>
+  <link rel="stylesheet" href="styles/colors.css" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="styles/dark-mode.css" />
+  <style>
+    .versions-shell { display: grid; gap: 24px; }
+    .card { background:var(--bg-card,var(--surface,#fff)); border-radius: 20px; padding: 22px; box-shadow: 0 16px 36px rgba(15,23,42,.08); }
+    .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom: 16px; }
+    .version-list { display: grid; gap: 12px; }
+    .version-item { display: flex; align-items: center; gap: 16px; padding: 16px; border:1px solid var(--border-color); border-radius: 16px; background:var(--bg-secondary); transition: all .2s; }
+    .version-item:hover { border-color: #635BFF; background: #F4F3FF; }
+    .version-item.selected { border-color: #635BFF; background: #F4F3FF; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+    .version-badge { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #635BFF, #60a5fa); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; flex-shrink: 0; }
+    .version-info { flex: 1; min-width: 0; }
+    .version-title { font-weight: 700; color:var(--text-primary); margin-bottom: 4px; }
+    .version-meta { font-size: .85rem; color: #425466; }
+    .version-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .compare-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .compare-col { border:1px solid var(--border-color); border-radius: 16px; padding: 16px; background:var(--bg-secondary); }
+    .compare-col h4 { margin: 0 0 12px; color:var(--text-primary); }
+    .compare-field { margin-bottom: 16px; }
+    .compare-field .label { font-size: .8rem; font-weight: 700; color: #425466; text-transform: uppercase; margin-bottom: 6px; }
+    .compare-field .value { background:var(--bg-card,var(--surface,#fff)); border:1px solid var(--border-color); border-radius: 10px; padding: 10px; font-size: .9rem; color:var(--text-secondary); white-space: pre-wrap; word-break: break-word; }
+    .compare-field .value img { max-width: 100%; border-radius: 8px; }
+    .compare-field .value video { max-width: 100%; border-radius: 8px; }
+    .diff-added { background: #dcfce7; border: 1px solid #86efac; }
+    .diff-removed { background: #fee2e2; border: 1px solid #fca5a5; }
+    .diff-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700; margin-bottom: 6px; }
+    .diff-badge.added { background: #dcfce7; color: #166534; }
+    .diff-badge.removed { background: #fee2e2; color: #991b1b; }
+    .empty-state { text-align: center; padding: 40px; color: #425466; }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: none; cursor: pointer; font-weight: 600; font-size: .85rem; transition: all .2s; }
+    .btn-primary { background: #635BFF; color: white; }
+    .btn-primary:hover { background: #5148E5; }
+    .btn-secondary { background: #E5E7EB; color:var(--text-secondary); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-danger { background: #fee2e2; color: #991b1b; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .select-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .select-row select { border: 1px solid #dbe4ee; border-radius: 10px; padding: 8px 12px; font-size: .9rem; }
+    .restore-banner { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; color: #92400e; font-size: .9rem; }
+    @media (max-width: 768px) {
+      .compare-panel { grid-template-columns: 1fr; }
+      .version-item { flex-wrap: wrap; }
+      .version-actions { width: 100%; justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body class="dashboard-page"><script>if(localStorage.getItem('adsMarketTheme')==='dark'){document.body.classList.add('dark','dark-mode');}</script>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-logo">سجل إصدارات الإعلان</div>
+        <p>تتبع التغييرات، قارن الإصدارات، واستعد الإصدارات السابقة.</p>
+      </div>
+      <nav class="main-nav">
+        <a href="index.html">الرئيسية</a>
+        <a href="advertiser-dashboard-v2.html">لوحة المعلن</a>
+      </nav>
+    </header>
+
+    <main class="versions-shell">
+      <section class="card">
+        <div class="toolbar">
+          <div>
+            <h2 id="adTitle">سجل الإصدارات</h2>
+            <p class="section-description" id="adMeta">اختر إصدارين للمقارنة أو استعد إصداراً سابقاً.</p>
+          </div>
+          <button class="btn btn-secondary" onclick="window.location.href='advertiser-dashboard-v2.html'">← العودة للوحة</button>
+        </div>
+        <div id="restoreBanner" class="restore-banner" style="display:none;"></div>
+        <div id="versionList" class="version-list"></div>
+      </section>
+
+      <section class="card" id="compareSection" style="display:none;">
+        <div class="toolbar">
+          <div>
+            <h2>مقارنة الإصدارات</h2>
+            <p class="section-description">عرض التغييرات بين إصدارين مختارين.</p>
+          </div>
+          <div class="select-row">
+            <select id="fromVersionSelect"></select>
+            <span>←</span>
+            <select id="toVersionSelect"></select>
+            <button class="btn btn-primary" onclick="compareVersions()">مقارنة</button>
+          </div>
+        </div>
+        <div id="compareResult"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = 'login.html';
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const adId = urlParams.get('adId');
+    if (!adId) {
+      window.location.href = 'advertiser-dashboard-v2.html';
+    }
+
+    let versionsData = null;
+    let selectedVersions = [];
+
+    async function loadVersions() {
+      const res = await fetch(`/api/ads/${adId}/versions`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.message || 'Failed to load versions');
+        return;
+      }
+      versionsData = await res.json();
+      renderAdInfo();
+      renderVersionList();
+      populateCompareSelects();
+    }
+
+    function renderAdInfo() {
+      const ad = versionsData.ad;
+      document.getElementById('adTitle').textContent = `سجل إصدارات: ${ad.title || 'إعلان'}`;
+      document.getElementById('adMeta').textContent = `إجمالي الإصدارات: ${versionsData.totalVersions}`;
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      const date = new Date(dateStr);
+      return date.toLocaleString('ar-MA', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function renderVersionList() {
+      const container = document.getElementById('versionList');
+      const versions = versionsData.versions;
+
+      if (!versions.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">📋</div>
+            <p>لا توجد إصدارات محفوظة لهذا الإعلان بعد.</p>
+            <p style="font-size:.85rem;">سيتم حفظ نسخة تلقائياً عند إنشاء أو تعديل الإعلان.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = versions.map(version => {
+        const isSelected = selectedVersions.includes(version.id);
+        const isCurrent = version.version_number === versions[0].version_number;
+        return `
+          <div class="version-item ${isSelected ? 'selected' : ''}" onclick="toggleSelect(${version.id})">
+            <div class="version-badge">v${version.version_number}</div>
+            <div class="version-info">
+              <div class="version-title">${version.title || 'بدون عنوان'} ${isCurrent ? '<span style="color:#635BFF;font-size:.8rem;">(الحالي)</span>' : ''}</div>
+              <div class="version-meta">${formatDate(version.created_at)}</div>
+            </div>
+            <div class="version-actions" onclick="event.stopPropagation()">
+              <button class="btn btn-secondary" onclick="viewVersion(${version.id})">عرض</button>
+              <button class="btn btn-primary" onclick="restoreVersion(${version.id})">استعادة</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSelect(versionId) {
+      const index = selectedVersions.indexOf(versionId);
+      if (index >= 0) {
+        selectedVersions.splice(index, 1);
+      } else {
+        if (selectedVersions.length >= 2) {
+          selectedVersions.shift();
+        }
+        selectedVersions.push(versionId);
+      }
+      renderVersionList();
+      updateCompareSelects();
+    }
+
+    function populateCompareSelects() {
+      const fromSelect = document.getElementById('fromVersionSelect');
+      const toSelect = document.getElementById('toVersionSelect');
+      const versions = versionsData.versions;
+
+      fromSelect.innerHTML = versions.map(v => `<option value="${v.id}">v${v.version_number} - ${v.title || 'بدون عنوان'}</option>`).join('');
+      toSelect.innerHTML = versions.map(v => `<option value="${v.id}">v${v.version_number} - ${v.title || 'بدون عنوان'}</option>`).join('');
+
+      if (versions.length >= 2) {
+        toSelect.selectedIndex = 0;
+        fromSelect.selectedIndex = 1;
+      }
+    }
+
+    function updateCompareSelects() {
+      if (selectedVersions.length === 2) {
+        const fromSelect = document.getElementById('fromVersionSelect');
+        const toSelect = document.getElementById('toVersionSelect');
+        fromSelect.value = selectedVersions[0];
+        toSelect.value = selectedVersions[1];
+        compareVersions();
+      }
+    }
+
+    async function viewVersion(versionId) {
+      const res = await fetch(`/api/ads/${adId}/versions/${versionId}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) return;
+      const version = await res.json();
+      showVersionDetail(version);
+    }
+
+    function showVersionDetail(version) {
+      const container = document.getElementById('compareResult');
+      document.getElementById('compareSection').style.display = 'block';
+      container.innerHTML = `
+        <div class="compare-panel">
+          <div class="compare-col">
+            <h4>الإصدار v${version.version_number}</h4>
+            <div class="compare-field">
+              <div class="label">العنوان</div>
+              <div class="value">${version.title || '-'}</div>
+            </div>
+            <div class="compare-field">
+              <div class="label">الوصف</div>
+              <div class="value">${version.description || '-'}</div>
+            </div>
+            <div class="compare-field">
+              <div class="label">الصور</div>
+              <div class="value">${renderMedia(version.image_url, 'image')}</div>
+            </div>
+            <div class="compare-field">
+              <div class="label">الفيديو</div>
+              <div class="value">${renderMedia(version.video_url, 'video')}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMedia(urls, type) {
+      if (!urls) return '-';
+      const items = urls.split(',').filter(Boolean);
+      if (!items.length) return '-';
+      if (type === 'image') {
+        return items.map(url => `<img src="${url}" alt="صورة" style="max-width:100%;border-radius:8px;margin-bottom:8px;" />`).join('');
+      }
+      return items.map(url => `<video src="${url}" controls style="max-width:100%;border-radius:8px;"></video>`).join('');
+    }
+
+    async function compareVersions() {
+      const from = document.getElementById('fromVersionSelect').value;
+      const to = document.getElementById('toVersionSelect').value;
+      if (!from || !to || from === to) {
+        alert('اختر إصدارين مختلفين للمقارنة');
+        return;
+      }
+
+      const res = await fetch(`/api/ads/${adId}/versions/compare?from=${from}&to=${to}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.message || 'Failed to compare versions');
+        return;
+      }
+
+      const data = await res.json();
+      renderComparison(data);
+    }
+
+    function renderComparison(data) {
+      const container = document.getElementById('compareResult');
+      document.getElementById('compareSection').style.display = 'block';
+
+      const from = data.from;
+      const to = data.to;
+      const changes = data.changes;
+
+      const fieldLabels = {
+        title: 'العنوان',
+        description: 'الوصف',
+        image_url: 'الصور',
+        video_url: 'الفيديو'
+      };
+
+      const changedFields = new Set(changes.map(c => c.field));
+
+      const renderField = (version, field) => {
+        const value = version[field];
+        const isChanged = changedFields.has(field);
+        const change = changes.find(c => c.field === field);
+        const diffClass = isChanged ? (change && change.oldValue === (from[field] || '') ? 'diff-removed' : 'diff-added') : '';
+        const badge = isChanged ? (change && change.oldValue === (from[field] || '') ? '<span class="diff-badge removed">تغيير</span>' : '<span class="diff-badge added">تغيير</span>') : '';
+
+        if (field === 'image_url' || field === 'video_url') {
+          return `
+            <div class="compare-field">
+              <div class="label">${fieldLabels[field]}</div>
+              <div class="value ${diffClass}">${badge}${renderMedia(value, field === 'image_url' ? 'image' : 'video')}</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="compare-field">
+            <div class="label">${fieldLabels[field]}</div>
+            <div class="value ${diffClass}">${badge}${value || '-'}</div>
+          </div>
+        `;
+      };
+
+      container.innerHTML = `
+        <div class="compare-panel">
+          <div class="compare-col">
+            <h4>الإصدار v${from.version_number} <span style="font-size:.8rem;color:#425466;">(${formatDate(from.created_at)})</span></h4>
+            ${Object.keys(fieldLabels).map(field => renderField(from, field)).join('')}
+          </div>
+          <div class="compare-col">
+            <h4>الإصدار v${to.version_number} <span style="font-size:.8rem;color:#425466;">(${formatDate(to.created_at)})</span></h4>
+            ${Object.keys(fieldLabels).map(field => renderField(to, field)).join('')}
+          </div>
+        </div>
+        ${changes.length === 0 ? '<p style="text-align:center;color:#425466;margin-top:16px;">لا توجد تغييرات بين هذين الإصدارين.</p>' : ''}
+      `;
+    }
+
+    async function restoreVersion(versionId) {
+      const version = versionsData.versions.find(v => v.id === versionId);
+      if (!version) return;
+
+      const confirmed = confirm(`هل تريد استعادة الإصدار v${version.version_number}؟ سيتم تحديث الإعلان الحالي بهذه البيانات.`);
+      if (!confirmed) return;
+
+      const res = await fetch(`/api/ads/${adId}/versions/${versionId}/restore`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const banner = document.getElementById('restoreBanner');
+        banner.textContent = `✅ تم استعادة الإصدار v${version.version_number} بنجاح.`;
+        banner.style.display = 'block';
+        setTimeout(() => { banner.style.display = 'none'; }, 5000);
+        loadVersions();
+      } else {
+        const err = await res.json();
+        alert(err.message || 'فشل استعادة الإصدار');
+      }
+    }
+
+    loadVersions();
+  </script>
+</body>
+</html>

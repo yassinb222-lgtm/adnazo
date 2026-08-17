@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discover Ads — Adnazo</title>
+  <style>
+    :root {
+      --brand: #1877F2;
+      --brand-dark: #0f4fa8;
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #101828;
+      --muted: #667085;
+      --border: #e4e7ec;
+      --accent: #12b76a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+    header {
+      background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+      color: #fff;
+      padding: 28px 24px;
+    }
+    header h1 { margin: 0 0 8px; font-size: 28px; }
+    header p { margin: 0; opacity: 0.9; max-width: 640px; }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(16,24,40,0.04);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    .natural {
+      display: flex;
+      gap: 10px;
+    }
+    .natural input { flex: 1; }
+    button {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover { background: var(--brand-dark); }
+    button.secondary { background: var(--accent); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb {
+      height: 140px;
+      background: #eef2f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 40px;
+      overflow: hidden;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .body { padding: 12px; }
+    .body h3 { margin: 0 0 6px; font-size: 15px; line-height: 1.35; }
+    .meta { font-size: 12px; color: var(--muted); margin: 2px 0; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: #eef4ff;
+      color: var(--brand-dark);
+      margin-right: 6px;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 30px 0; }
+    .results-meta { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Discover Ads</h1>
+    <p>Rediscover advertisements you saw on Facebook, Instagram, TikTok, or Adnazo — by keyword, platform, country, city, category, gender, and date range.</p>
+  </header>
+
+  <div class="wrap">
+    <div class="panel">
+      <div class="natural">
+        <input id="natural-query" type="text" placeholder="I saw a men's black jacket ad in Nador on Facebook last week…" />
+        <button id="recover-btn" class="secondary">Find it</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="grid">
+        <div>
+          <label for="f-keyword">Keyword</label>
+          <input id="f-keyword" type="text" placeholder="black jacket" />
+        </div>
+        <div>
+          <label for="f-platform">Platform</label>
+          <select id="f-platform">
+            <option value="">All platforms</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-country">Country</label>
+          <input id="f-country" type="text" placeholder="Morocco" />
+        </div>
+        <div>
+          <label for="f-city">City</label>
+          <input id="f-city" type="text" placeholder="Nador" />
+        </div>
+        <div>
+          <label for="f-category">Category</label>
+          <select id="f-category">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-gender">Gender</label>
+          <select id="f-gender">
+            <option value="">All genders</option>
+            <option value="men">Men</option>
+            <option value="women">Women</option>
+            <option value="kids">Kids</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-date">Date range</label>
+          <select id="f-date">
+            <option value="any">Any time</option>
+            <option value="last_7_days">Last 7 days</option>
+            <option value="last_30_days">Last 30 days</option>
+            <option value="last_90_days">Last 90 days</option>
+            <option value="this_year">This year</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="search-btn">Search</button>
+        <button id="recover-structured-btn" class="secondary">Recover</button>
+      </div>
+    </div>
+
+    <div class="results-meta" id="results-meta"></div>
+    <div class="cards" id="results"></div>
+    <div class="empty" id="empty">Enter a query and press "Find it" to rediscover ads.</div>
+  </div>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const api = {
+        search: '/api/discovery/search',
+        recover: '/api/discovery/recover',
+        platforms: '/api/discovery/platforms',
+        categories: '/api/discovery/categories'
+      };
+
+      const results = $('results');
+      const empty = $('empty');
+      const meta = $('results-meta');
+
+      async function getJson(url, opts) {
+        const res = await fetch(url, opts);
+        return res.json();
+      }
+
+      function buildQueryString(filters) {
+        const p = new URLSearchParams();
+        for (const [k, v] of Object.entries(filters)) {
+          if (v) p.set(k, v);
+        }
+        return p.toString();
+      }
+
+      function readFilters() {
+        return {
+          keyword: $('f-keyword').value.trim(),
+          platform: $('f-platform').value,
+          country: $('f-country').value.trim(),
+          city: $('f-city').value.trim(),
+          category: $('f-category').value,
+          gender: $('f-gender').value,
+          date_range: $('f-date').value
+        };
+      }
+
+      function cardHtml(ad) {
+        const title = ad.ad_title || ad.title || 'Advertisement';
+        const brand = ad.advertiser_name || '';
+        const cat = ad.category || '';
+        const city = ad.city || '';
+        const platform = ad.source_platform || '';
+        const img = ad.media_url || ad.image_url || '';
+        return `
+          <div class="card">
+            <div class="thumb">${img ? `<img src="${escapeAttr(img)}" alt="" onerror="this.parentNode.textContent='📺'"/>` : '📺'}</div>
+            <div class="body">
+              <h3>${escapeHtml(title)}</h3>
+              ${brand ? `<div class="meta">${escapeHtml(brand)}</div>` : ''}
+              ${cat ? `<div class="meta">Category: ${escapeHtml(cat)}</div>` : ''}
+              ${city ? `<div class="meta">Location: ${escapeHtml(city)}</div>` : ''}
+              ${platform ? `<div class="meta"><span class="badge">${escapeHtml(platform)}</span></div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      function escapeHtml(s) {
+        const m = { '&': '\u0026amp;', '<': '\u0026lt;', '>': '\u0026gt;', '"': '\u0026quot;', "'": '\u002639;' };
+        return String(s).replace(/[&<>"']/g, (c) => m[c]);
+      }
+
+      function escapeAttr(s) {
+        return escapeHtml(s);
+      }
+
+      function renderSearch(res) {
+        const rows = res.rows || res.results || [];
+        meta.textContent = `Showing ${rows.length} of ${res.total ?? rows.length} results`;
+        if (!rows.length) { empty.style.display = 'block'; results.innerHTML = ''; return; }
+        empty.style.display = 'none';
+        results.innerHTML = rows.map(cardHtml).join('');
+      }
+
+      function renderRecovery(res) {
+        const rows = (res.results || []);
+        meta.textContent = `Recovered ${res.total ?? rows.length} potential match(es)`;
+        if (!rows.length) { empty.textContent = 'No match found — try different words or fewer filters.'; empty.style.display = 'block'; results.innerHTML = ''; return; }
+        empty.style.display = 'none';
+        results.innerHTML = rows.map((entry) => {
+          const ad = entry.ad || entry;
+          const score = typeof entry.score === 'number' ? ` · <span class="badge">score ${entry.score}</span>` : '';
+          return `<div class="card">${cardHtml(ad)}<div class="body" style="border-top:1px solid var(--border)"><span class="badge">match</span>${score}</div></div>`;
+        }).join('');
+      }
+
+      async function populateFacets() {
+        try {
+          const platforms = await getJson(api.platforms);
+          const platSelect = $('f-platform');
+          (platforms.platforms || []).forEach((p) => {
+            const key = p.source_key || p.platform;
+            const label = p.display_name || key;
+            const opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = label;
+            platSelect.appendChild(opt);
+          });
+
+          const categories = await getJson(api.categories);
+          const catSelect = $('f-category');
+          (categories.categories || []).forEach((c) => {
+            const name = c.category;
+            if (!name) return;
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = `${name} (${c.count})`;
+            catSelect.appendChild(opt);
+          });
+        } catch (e) {
+          // Facets are non-critical.
+        }
+      }
+
+      $('search-btn').addEventListener('click', async () => {
+        const filters = readFilters();
+        const qs = buildQueryString(filters);
+        try {
+          const res = await getJson(`${api.search}?${qs}`);
+          renderSearch(res);
+        } catch (e) {
+          meta.textContent = 'Search failed.';
+        }
+      });
+
+      $('recover-structured-btn').addEventListener('click', async () => {
+        const filters = readFilters();
+        try {
+          const res = await getJson(api.recover, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(filters)
+          });
+          renderRecovery(res);
+        } catch (e) {
+          meta.textContent = 'Recovery failed.';
+        }
+      });
+
+      $('recover-btn').addEventListener('click', async () => {
+        const query = $('natural-query').value.trim();
+        if (!query) return;
+        try {
+          const res = await getJson(api.recover, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query })
+          });
+          renderRecovery(res);
+        } catch (e) {
+          meta.textContent = 'Recovery failed.';
+        }
+      });
+
+      populateFacets();
+    })();
+  </script>
+</body>
+</html>

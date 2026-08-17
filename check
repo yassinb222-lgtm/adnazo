@@ -1,0 +1,53 @@
+const Database = require('better-sqlite3');
+const db = new Database('./adsmarket.db');
+
+// Check advertisers table schema
+try {
+  const cols = db.prepare("PRAGMA table_info(advertisers)").all();
+  console.log('--- advertisers columns ---');
+  cols.forEach(c => console.log(`  ${c.name} (${c.type}) ${c.notnull ? 'NOT NULL' : ''} ${c.dflt_value ? 'DEFAULT ' + c.dflt_value : ''}`));
+  console.log('');
+} catch(e) {
+  console.log('advertisers table not found');
+}
+
+// Check existing advertisers
+try {
+  const advertisers = db.prepare("SELECT * FROM advertisers LIMIT 5").all();
+  console.log('--- existing advertisers ---');
+  console.log(JSON.stringify(advertisers, null, 2));
+} catch(e) {
+  console.log('No advertisers table or data');
+}
+
+// Check existing ad counts
+try {
+  const counts = db.prepare("SELECT COUNT(*) as count FROM ads").get();
+  console.log('Existing ads count:', counts.count);
+} catch(e) {
+  console.log('No ads table');
+}
+
+// Check existing brand counts
+try {
+  const counts = db.prepare("SELECT COUNT(*) as count FROM brands").get();
+  console.log('Existing brands count:', counts.count);
+} catch(e) {
+  console.log('No brands table');
+}
+
+// Check existing product counts
+try {
+  const counts = db.prepare("SELECT COUNT(*) as count FROM products").get();
+  console.log('Existing products count:', counts.count);
+} catch(e) {
+  console.log('No products table');
+}
+
+// Check existing category counts
+try {
+  const counts = db.prepare("SELECT COUNT(*) as count FROM categories").get();
+  console.log('Existing categories count:', counts.count);
+} catch(e) {
+  console.log('No categories table');
+}

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خطط الاشتراك - سوق الإعلانات</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .plans-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .plans-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .plans-header h1 {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .plans-header p {
+            font-size: 1.1em;
+            color: #7f8c8d;
+        }
+        
+        #plans {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+        
+        .plan-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .plan-card.featured {
+            border-color: #3498db;
+            transform: scale(1.05);
+        }
+        
+        .plan-card.featured:hover {
+            transform: scale(1.05) translateY(-5px);
+        }
+        
+        .plan-card h2 {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+        
+        .plan-description {
+            text-align: center;
+            color: #95a5a6;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+        
+        .plan-price {
+            text-align: center;
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .plan-price .currency {
+            font-size: 0.5em;
+            color: #7f8c8d;
+        }
+        
+        .plan-duration {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+        }
+        
+        .plan-features {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 20px 0;
+            flex-grow: 1;
+        }
+        
+        .plan-features li {
+            padding: 8px 0;
+            color: #34495e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .plan-features li:last-child {
+            border-bottom: none;
+        }
+        
+        .plan-features li::before {
+            content: "✓";
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .plan-features li.disabled {
+            color: #bdc3c7;
+        }
+        
+        .plan-features li.disabled::before {
+            content: "✗";
+            color: #e74c3c;
+        }
+        
+        .plan-card button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-size: 1em;
+        }
+        
+        .plan-card button:hover {
+            background: #2980b9;
+        }
+        
+        .plan-card button.current-plan {
+            background: #27ae60;
+            cursor: default;
+        }
+        
+        .plans-footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px;
+            background: #ecf0f1;
+            border-radius: 8px;
+        }
+        
+        .plans-footer h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .plans-footer p {
+            color: #7f8c8d;
+            margin: 0;
+        }
+        
+        .current-subscription-bar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .current-subscription-bar .sub-info {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .current-subscription-bar .sub-info div {
+            text-align: center;
+        }
+        
+        .current-subscription-bar .sub-info .label {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+        
+        .current-subscription-bar .sub-info .value {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .plans-header h1 {
+                font-size: 2em;
+            }
+            
+            .plan-card.featured {
+                transform: none;
+            }
+            
+            .plan-card.featured:hover {
+                transform: translateY(-5px);
+            }
+            
+            .current-subscription-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .current-subscription-bar .sub-info {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="plans-container">
+        <div class="plans-header">
+            <h1>اختر خطتك المناسبة</h1>
+            <p>جميع الخطط تشمل الوصول إلى جميع الميزات الأساسية</p>
+        </div>
+        
+        <div id="currentSubscription" style="display: none;"></div>
+        
+        <div id="plans">
+            <!-- Plans will be loaded here -->
+        </div>
+        
+        <div class="plans-footer">
+            <h3>هل لديك أسئلة؟</h3>
+            <p>تواصل معنا للحصول على مزيد من المعلومات حول الخطط والأسعار</p>
+        </div>
+    </div>
+
+    <script>
+        let currentPlanName = null;
+
+        // Load current subscription info
+        async function loadCurrentSubscription() {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/my-subscription', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!response.ok) return;
+                const data = await response.json();
+                
+                if (data.plan) {
+                    currentPlanName = data.plan.name || data.plan.plan_name;
+                    const container = document.getElementById('currentSubscription');
+                    const sub = data.subscription;
+                    
+                    if (sub && sub.end_date) {
+                        const endDate = new Date(sub.end_date);
+                        const daysLeft = Math.ceil((endDate - new Date()) / (1000 * 60 * 60 * 24));
+                        
+                        container.innerHTML = `
+                            <div class="current-subscription-bar">
+                                <div class="sub-info">
+                                    <div>
+                                        <div class="label">الخطة الحالية</div>
+                                        <div class="value">${currentPlanName}</div>
+                                    </div>
+                                    <div>
+                                        <div class="label">تاريخ الانتهاء</div>
+                                        <div class="value">${endDate.toLocaleDateString('ar-MA')}</div>
+                                    </div>
+                                    <div>
+                                        <div class="label">الأيام المتبقية</div>
+                                        <div class="value">${daysLeft > 0 ? daysLeft : 0}</div>
+                                    </div>
+                                </div>
+                                <button onclick="window.location.href='/billing.html'" style="padding:10px 20px;background:white;color:#764ba2;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">إدارة الاشتراك</button>
+                            </div>
+                        `;
+                        container.style.display = 'block';
+                    }
+                }
+            } catch (err) {
+                console.error('Error loading subscription:', err);
+            }
+        }
+
+        // Load and display all plans
+        async function loadPlans() {
+            try {
+                const response = await fetch('http://localhost:3000/api/plans');
+                const plans = await response.json();
+                
+                document.getElementById('plans').innerHTML = plans.map(plan => {
+                    const isCurrent = plan.name === currentPlanName;
+                    const maxAdsDisplay = plan.max_ads >= 1000 ? 'غير محدود' : plan.max_ads;
+                    const maxProductsDisplay = plan.max_products >= 1000 ? 'غير محدود' : plan.max_products;
+                    const maxBrandsDisplay = plan.max_brands >= 50 ? 'غير محدود' : plan.max_brands;
+                    
+                    return `
+                    <div class="plan-card ${plan.name === 'Professional' ? 'featured' : ''}">
+                        <h2>${plan.name}</h2>
+                        <p class="plan-description">${plan.description || ''}</p>
+                        <div class="plan-price">${plan.price} <span class="currency">MAD</span></div>
+                        <div class="plan-duration">لكل ${plan.duration_days || 30} يوم</div>
+                        <ul class="plan-features">
+                            <li>إعلانات: ${maxAdsDisplay}</li>
+                            <li>منتجات: ${maxProductsDisplay}</li>
+                            <li>علامات تجارية: ${maxBrandsDisplay}</li>
+                            <li>صور لكل إعلان: ${plan.max_images || 5}</li>
+                            <li>إعلانات مميزة: ${plan.featured_ads || 0}</li>
+                            <li class="${plan.analytics_access ? '' : 'disabled'}">الوصول للتحليلات</li>
+                            <li class="${plan.verification_access ? '' : 'disabled'}">التحقق من الحساب</li>
+                            <li class="${plan.priority_support ? '' : 'disabled'}">دعم ذو أولوية</li>
+                        </ul>
+                        <button onclick="selectPlan('${plan.name}', ${plan.id})" ${isCurrent ? 'disabled class="current-plan"' : ''}>
+                            ${isCurrent ? 'خطتك الحالية' : (plan.name === 'Free' ? 'ابدأ مجاناً' : 'اشترك الآن')}
+                        </button>
+                    </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error('Error loading plans:', err);
+                document.getElementById('plans').innerHTML = '<p style="text-align:center;color:#e74c3c;">تعذر تحميل الخطط. يرجى المحاولة لاحقاً.</p>';
+            }
+        }
+
+        function selectPlan(planName, planId) {
+            const token = localStorage.getItem('token');
+            
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            if (planName === 'Free') {
+                window.location.href = '/dashboard.html';
+                return;
+            }
+            
+            window.location.href = `/subscription.html?plan=${planId}`;
+        }
+
+        // Initialize
+        loadCurrentSubscription().then(() => loadPlans());
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Production Dockerfile TEMPLATE — copy to Dockerfile.production
+# DO NOT deploy until image is scanned and secrets are injected at runtime.
+# Build context is filtered by the root .dockerignore (no .env.production, .env.jwt, databases, uploads, backups, or .git).
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev 2>/dev/null || npm install --omit=dev
+
+FROM node:20-alpine AS production
+RUN addgroup -g 1001 -S adnazo && adduser -S adnazo -u 1001
+WORKDIR /app
+COPY --from=builder /app/node_modules ./node_modules
+COPY . .
+RUN mkdir -p uploads backups data && chown -R adnazo:adnazo /app
+USER adnazo
+ENV NODE_ENV=production
+ENV PRODUCTION_DEPLOYMENT=true
+ENV PORT=3000
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://localhost:3000/healthz || exit 1
+CMD ["node", "server.js"]
