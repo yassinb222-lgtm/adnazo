@@ -1,18 +1,22 @@
 # Production Dockerfile — Adnazo Phase 16.0
 # Secrets are injected at runtime. .dockerignore must exclude .env*, databases, uploads, backups, and .git.
-FROM node:20-alpine AS builder
+# node:20-slim (glibc) avoids Alpine/musl segfaults with native addons (bcrypt, better-sqlite3).
+FROM node:20-slim AS builder
 WORKDIR /app
-RUN apk add --no-cache python3 make g++
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 make g++ \
+    && rm -rf /var/lib/apt/lists/*
 ENV PYTHON=/usr/bin/python3
 COPY package*.json ./
-RUN npm ci --omit=dev 2>/dev/null || npm install --omit=dev
+RUN npm ci --omit=dev || npm install --omit=dev
 
-FROM node:20-alpine AS production
-RUN addgroup -g 1001 -S adnazo && adduser -S adnazo -u 1001
+FROM node:20-slim AS production
+RUN groupadd --system --gid 1001 adnazo \
+    && useradd --system --uid 1001 --gid adnazo --no-create-home --shell /usr/sbin/nologin adnazo
 WORKDIR /app
 COPY --from=builder /app/node_modules ./node_modules
 COPY . .
-RUN mkdir -p uploads backups && chown -R adnazo:adnazo /app
+RUN mkdir -p uploads backups data && chown -R adnazo:adnazo /app
 USER adnazo
 ENV NODE_ENV=production
 ENV PRODUCTION_DEPLOYMENT=true

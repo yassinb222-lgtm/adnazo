@@ -23,6 +23,7 @@ function check(name, ok, detail) {
 
 function runValidation() {
     const compose = exists('docker-compose.production.yml') ? read('docker-compose.production.yml') : '';
+    const dockerfile = exists('Dockerfile.production') ? read('Dockerfile.production') : '';
     const nginxConf = exists('nginx/conf.d/production.conf') ? read('nginx/conf.d/production.conf') : '';
     const sslFiles = exists('nginx/ssl')
         ? fs.readdirSync(path.join(ROOT, 'nginx/ssl')).filter((f) => f.endsWith('.pem'))
@@ -36,7 +37,7 @@ function runValidation() {
         check('Service: redis', compose.includes('\n  redis:'), 'Redis cache/revocation'),
         check('Service: prometheus', compose.includes('\n  prometheus:'), 'Metrics collection'),
         check('Service: grafana', compose.includes('\n  grafana:'), 'Dashboards'),
-        check('App healthcheck', compose.includes('/healthz'), 'Container health probe'),
+        check('App healthcheck', dockerfile.includes('/healthz'), 'Container health probe'),
         check('Persistent volumes', compose.includes('adnazo_data') && compose.includes('adnazo_backups'), 'Data + backup volumes'),
         check('deploy-production.sh', exists('scripts/deploy-production.sh'), 'Deploy script'),
     ];
