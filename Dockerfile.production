@@ -2,6 +2,8 @@
 # Secrets are injected at runtime. .dockerignore must exclude .env*, databases, uploads, backups, and .git.
 FROM node:20-alpine AS builder
 WORKDIR /app
+RUN apk add --no-cache python3 make g++
+ENV PYTHON=/usr/bin/python3
 COPY package*.json ./
 RUN npm ci --omit=dev 2>/dev/null || npm install --omit=dev
 
