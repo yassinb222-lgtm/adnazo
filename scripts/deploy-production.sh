@@ -40,7 +40,7 @@ docker compose --env-file .env.production -f docker-compose.production.yml up -d
 echo "→ Waiting for health…"
 sleep 10
 curl -sf "http://localhost/healthz" \
-  || docker compose -f docker-compose.production.yml exec -T app wget -qO- http://localhost:3000/healthz \
+  || docker compose -f docker-compose.production.yml exec -T app node -e "require('http').get('http://127.0.0.1:3000/healthz',(r)=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))" \
   || { echo "Health check failed"; exit 1; }
 
 echo "→ Running launch verification…"

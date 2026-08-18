@@ -224,8 +224,15 @@ app.use(compression());
 // Hardened public runtimes always apply the global limiter. NODE_ENV=test
 // and local development skip it. Ambiguous/production deployments cannot
 // silently drop rate limiting.
+function isHealthProbePath(reqPath) {
+    return reqPath === '/healthz' || reqPath === '/ready';
+}
+
 if (shouldApplyGlobalRateLimit()) {
-    app.use(limiter);
+    app.use((req, res, next) => {
+        if (isHealthProbePath(req.path)) return next();
+        return limiter(req, res, next);
+    });
 } else {
     app.use((req, res, next) => next());
 }
@@ -1533,7 +1540,7 @@ try {
 }
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on port ${PORT}`);
 });
 
