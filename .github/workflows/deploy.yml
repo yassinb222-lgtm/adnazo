@@ -1,0 +1,53 @@
+name: Adnazo Deploy
+
+# A11 — Controlled deployment path.
+# Deployment is NEVER triggered by ordinary pushes to main (hardening merges
+# included). It runs only when explicitly dispatched or on a release tag.
+# The full CI gate is re-executed here so a deploy can never proceed from
+# unverified code even if triggered manually.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+
+  verify-and-build:
+    name: Verify (full gate) + Build Release Image
+    runs-on: ubuntu-latest
+    env:
+      JWT_SECRET: ci-test-jwt-secret-minimum-32-characters-long
+      NODE_ENV: test
+      REDIS_DISABLED: "true"
+      ALLOWED_ORIGINS: https://adnazo.com,https://www.adnazo.com
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci || npm install
+
+      # Same gate as the PR/main CI. A failure here aborts deployment.
+      - name: Unified test gate (fresh disposable DB per run)
+        run: npm run test:full
+
+      - name: Simulated load check
+        env:
+          JWT_SECRET: ci-test-jwt-secret-minimum-32-characters-long
+          NODE_ENV: test
+        run: node scripts/load-test.js --users 1000 --simulated
+
+      - name: Build production image
+        run: docker build -f Dockerfile.production -t adnazo:release .
+
+      - name: Validate production compose includes nginx
+        run: grep -q 'nginx:' docker-compose.production.yml
+
+      # Docker image verify only. Live VPS deploy (PM2, /home/ubuntu/adnazo)
+      # is handled by .github/workflows/deploy-vps.yml after the CI gate.
